@@ -90,6 +90,60 @@ public sealed class RarityCorners
     // A cell with the ornament at either corner.
     public bool At(Mat bgr, Box cell) => TopLeft(bgr, cell) >= Tune.Minimum || BottomRight(bgr, cell) >= Tune.Minimum;
 
+    // A socket can split a piece of equipment into apparent single items. Only pair a lone
+    // opening corner with a lone closing one. Gaps, other corners and already recognised
+    // multi-cell neighbours break the run.
+    public IEnumerable<(int X, int Y, int Width, int Height)> Weapons(Mat bgr, IEnumerable<ItemMatch> items)
+    {
+        var cells = items.Where(i => i.Columns == 1 && i.Rows == 1).ToDictionary(i => (i.Column, i.Row));
+        foreach (var column in cells.Values.GroupBy(i => i.Column))
+        {
+            int? start = null;
+            double opening = 0;
+            int previous = -1;
+            foreach (var item in column.OrderBy(i => i.Row))
+            {
+                if (item.Row != previous + 1)
+                    start = null;
+                previous = item.Row;
+                double top = TopLeft(bgr, item.Bounds);
+                if (top >= Tune.Minimum)
+                {
+                    start = item.Row;
+                    opening = top;
+                    if (top >= Tune.Strong && Wide(bgr, cells, item.Column, item.Row) is { } rows)
+                        yield return (item.Column, item.Row, 2, rows);
+                }
+                if (start is not { } row || BottomRight(bgr, item.Bounds) < (opening >= Tune.Strong ? Tune.Paired : Tune.Minimum))
+                    continue;
+                int height = item.Row - row + 1;
+                if (height is 3 or 4)
+                    yield return (item.Column, row, 1, height);
+                start = null;
+            }
+        }
+    }
+
+    // Scan both columns row by row. A gap or another ornament rules out a larger
+    // slot. The first valid bottom right corner closes a 2x2, 2x3 or 2x4 item.
+    private int? Wide(Mat bgr, Dictionary<(int, int), ItemMatch> cells, int x, int y)
+    {
+        for (int dy = 0; dy < 4; dy++)
+        for (int dx = 0; dx < 2; dx++)
+        {
+            if (!cells.TryGetValue((x + dx, y + dy), out var cell))
+                return null;
+            if ((dx, dy) != (0, 0) && TopLeft(bgr, cell.Bounds) >= Tune.Minimum)
+                return null;
+            double bottom = BottomRight(bgr, cell.Bounds);
+            if (dx == 1 && dy >= 1 && bottom >= Tune.Minimum)
+                return dy + 1;
+            if (bottom >= Tune.Paired)
+                return null;
+        }
+        return null;
+    }
+
     // The correlation of the ornament's points with the picture under them, at the best of
     // the places around (x, y). Counted by hand: OpenCV's masked comparison takes seven times
     // as long for these few points (measured: 0.45 ms per item for both corners against

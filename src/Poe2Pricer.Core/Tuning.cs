@@ -52,7 +52,10 @@ public static class Tuning
 
         // Extra references per omen and one-cell currency (scale, shift x, shift y as share of
         // the image): the game draws them slightly smaller or shifted. Dev-Jahn.
-        public static readonly (double Scale, double ShiftX, double ShiftY)[] OmenVariants = [(1.0, 0.0, 0.0), (.96, -.025, 0.0), (.96, -.025, -.025), (.78, 0.0, 0.0)];
+        // The outer vertical offsets at .96 scale are almost two pixels apart at 1440p.
+        // The midpoint catches deferred omens without lowering the score or margin.
+        public static readonly (double Scale, double ShiftX, double ShiftY)[] OmenVariants =
+            [(1.0, 0.0, 0.0), (.96, -.025, 0.0), (.96, -.025, -.0125), (.96, -.025, -.025), (.78, 0.0, 0.0)];
         public static readonly (double Scale, double ShiftX, double ShiftY)[] CurrencyVariants = [(1.0, 0.0, 0.0), (.78, 0.0, 0.0)];
 
         // Occupied cell: inner square (offset and size as share of the cell size), sampled every
@@ -140,6 +143,10 @@ public static class Tuning
         public const int RerollWidth = 88;
         public const int RerollHeight = 90;
         public const int DigitWhite = 200;
+        // A 1910px keyboard capture scaled to 1440: strokes near 110, peaks 203–216.
+        public const int SoftWhite = 110;
+        public const int SoftBlack = 70;
+        public const int DigitCore = 175;
         public const int DigitBlack = 45;
         public const int DigitPixels = 8;
         public const double DigitOutline = .5;
@@ -294,6 +301,11 @@ public static class Tuning
         // of a deferred item at the bottom right gives about .50), the corner of a large item
         // .79–.88. Nothing in between.
         public const double Minimum = .66;
+
+        // Only when paired with a strong opposite corner. A partly hidden bottom
+        // ornament on a narrow weapon measured .62, its intact top corner .90.
+        public const double Strong = .85;
+        public const double Paired = .60;
 
         // What the catalog calls everything that is no unique.
         public const string CurrencyKind = "currency";
@@ -583,8 +595,12 @@ public static class Tuning
         public const int LabelSpotWidth = 56;
         public const int LabelSpotHeight = 31;
 
-        // And bright art: 95th percentile of the brightest channel, measured filled at least
-        // 147, empty at most 115 (violet rune rows pass the blue test).
+        // Dark Rabbit and Panther Idols measured 121–127, with at least 14 outlined
+        // white pixels in the stack corner. Require several pixels to reject a glint.
+        public const int MinimumIdolDigitPixels = 6;
+
+        // Bright art: 95th percentile of the brightest channel. Empty slots measured
+        // at most 115 (violet rune rows pass the blue test).
         public const int MinimumBright = 130;
         public const int BrightPercentileShare = 20; // top 1/20 = 95th percentile
 
@@ -648,7 +664,9 @@ public static class Tuning
         // place. The controller UI draws rows twice as high and scrolls after about six and a
         // half rows; the keyboard UI shows eleven rows whole (the eleventh's plate ends at 885,
         // a twelfth begins at 900, measured 01.11.2026 at 1080, 1440 and 2160 — the box ended at
-        // 840 before and left the eleventh row without a price). Looked for at its height ±
+        // 840 before and left the eleventh row without a price). At the lower scroll stop
+        // the last gem can sit lower still: include its descenders down to 910.
+        // Looked for at its height ±
         // SearchRadius over the whole width. Measured: with the list open at least .94 (every
         // window height, both modes), on any other picture at most .37. The title's lettering
         // is no anchor: the controller UI sets it larger at small window heights.
@@ -656,7 +674,7 @@ public static class Tuning
         public static readonly (UiMode Mode, int X, int Y, Box List, int Right)[] Layouts =
         [
             (UiMode.Controller, 560, 280, new Box(70, 345, 670, 745), 772),
-            (UiMode.KeyboardMouse, 563, 128, new Box(70, 190, 670, 705), 776),
+            (UiMode.KeyboardMouse, 563, 128, new Box(70, 190, 670, 720), 776),
         ];
         public const int SearchRadius = 16;
         public const double MinimumAnchorScore = .65;

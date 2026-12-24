@@ -1,12 +1,17 @@
-# poe2pricer
+# poe2pricer · Ritual Fix
 
-Price overlay for Path of Exile 2. It reads the picture of the game window and writes prices
-from poe.ninja next to what it recognises. It presses no keys, clicks nothing and sends nothing
-about you anywhere. What it does request: prices from poe.ninja and the item images they refer
-to from web.poecdn.com, the community ratings of the island rumours from Gnejs PoE Tools and a
-public Google sheet, waystone and tablet prices from the trade site of pathofexile.com (the
-item's values and mods, nothing else), and, if you leave "Check for updates" on, once per start
-the newest release from github.com.
+**Unofficial Windows x64 fork** of [saxe78/poe2pricer](https://github.com/saxe78/poe2pricer) 1.6.1.
+[Download a portable ZIP](https://github.com/labaznov/poe2pricer/releases) · [Verify the build](#download-and-install) · [Build logs](https://github.com/labaznov/poe2pricer/actions/workflows/release.yml)
+
+**По-русски** — на странице [выпусков](https://github.com/labaznov/poe2pricer/releases) скачайте ZIP без
+`framework-dependent`, распакуйте в отдельную папку и запустите `poe2pricer.exe` из папки `poe2pricer`.
+Этот архив уже включает .NET. Для проверки файла используйте команды ниже. У программы нет подписи издателя Windows.
+
+The overlay reads the Path of Exile 2 window and displays market prices. This fork improves Ritual
+recognition and rerolls, restores missing idol prices, and adds configurable currency icons, a red
+Divine border, and green Ritual outlines above a threshold (20 ex by default). English Expedition
+gem rewards use cached trade listings when live pricing is enabled. See [Trust](#trust) for the network
+requests and local data. The screenshots below are from the upstream guide.
 
 | Ritual (Favours) | Stash tabs |
 |---|---|
@@ -28,7 +33,10 @@ the newest release from github.com.
   under a tooltip or a notification are left alone until it is gone.
 - **Expedition remnant list** (Runeshape Combinations): a price at every reward row, with the
   stack ("3x Exalted Orb" is priced as three), and an arrow to the best reward when it is
-  scrolled out of view. Skill rows ("Skill Level 20: …") have no market and get none.
+  scrolled out of view. With live prices on, English Skill and Support rows use the trade
+  site. A stated gem level must match exactly. Without a level, ≈ marks an estimate by name.
+  Searches are for uncorrupted gems of zero quality. New prices arrive one by one. Each
+  result is cached locally for six hours per league, seller mode, gem and level.
 - **Rune chain** of the remnants: the rune a row passes on to the later packs of the explosive
   chain gets a dot in the colour of its class (gold: good for the loot) and a ✗ when the chain
   carries it already; the chain, the runes your chosen remnants pass on in this map, stands at
@@ -100,29 +108,30 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
 | `<` | Below the price floor you set. |
 | red `!` | A greyed-out omen whose kind the symbol alone does not tell; put the mouse or cursor on it, the program reads its tooltip. |
 | `▲` `▼` | Remnant list: the best reward is scrolled out of view in that direction. |
-| `…` `–` `⏳` | Waystone or tablet tooltip: the trade site is being asked, has no listing, is busy or not reachable. |
+| `…` `–` `⏳` | Waystone, tablet or Expedition gem: waiting for trade, no matching offer, or temporarily unavailable. |
 | dot under a rune | Remnant list: the rune the row passes on, in the colour of its class. Gold: good for the loot (more rarity or more rares). Green: more monsters. Red: harder monsters. White: neither. |
 | red `✗` on a rune | Remnant list: the rune chain carries this rune already, choosing the row carries nothing new. Hollow while the link is provisional. |
 | framed tiles at the top | While the remnant list is open, the rune chain of this map: one tile per rune in the order chosen, framed in the class colour, one row per expedition. A thin frame is a provisional link (neither Esc nor the gamepad could be read). A faint row with a green `✓` is an expedition whose explosives are all placed. The mouse on a tile shows its name and effect. |
 
 ## Download and install
 
-1. Download from the [Releases](https://github.com/saxe78/poe2pricer/releases) page, one of
-   the files below. Every release is built by GitHub Actions from its tag; `SHA256SUMS.txt` in
-   the release and the public log of the run name the checksum of each file.
-   - `poe2pricer-app-win-Setup.exe`: installs for your user account, no administrator rights,
-     Start menu entry, uninstall through Windows, and **installs updates on a click**. Recommended.
-   - `poe2pricer-<version>-win-x64.zip`: the same program to unpack anywhere, about 150 MB,
-     no installation; it tells you about new versions but does not update itself.
-   - `poe2pricer-<version>-win-x64-framework-dependent.zip`: smaller, needs the
-     [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) installed.
-2. Run the setup, or unpack the zip and start `poe2pricer.exe`. The setup installs to
-   `%LOCALAPPDATA%\poe2pricer-app` (another folder only from the command line:
-   `poe2pricer-app-win-Setup.exe --installto <folder>`); settings, log and diagnoses are in
-   `%LOCALAPPDATA%\poe2pricer` for both ways. The installed folder holds the program in `current\`
-   (replaced by every update), the updater `Update.exe` and a starter `poe2pricer.exe` that
-   always starts the current version; the Start menu entry does the same. Apart from that, the program writes to the registry only the entry that
-   starts it with Windows, if you tick that.
+1. Choose a ZIP from [this fork's releases](https://github.com/labaznov/poe2pricer/releases).
+   Most people should use `poe2pricer-<version>-win-x64.zip`, which includes the runtime.
+   The smaller `-framework-dependent.zip` requires the [x64 .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
+2. Before opening the ZIP, compare its hash with the release's `SHA256SUMS.txt` and the public
+   build log. With [GitHub CLI](https://cli.github.com/) you can also verify the GitHub build
+   attestation. In PowerShell, set the path to the ZIP you downloaded.
+
+   ```powershell
+   $zip = ".\poe2pricer-1.6.1-ritual.16-win-x64.zip"
+   Get-FileHash -Algorithm SHA256 $zip
+   gh attestation verify $zip --repo labaznov/poe2pricer --signer-workflow labaznov/poe2pricer/.github/workflows/release.yml
+   ```
+
+   If verification fails, stop. Otherwise extract the whole archive into a new folder, close other
+   copies of poe2pricer and run `poe2pricer/poe2pricer.exe`. The fork shares settings with the original
+   under `%LOCALAPPDATA%\poe2pricer`.
+
 3. The first start begins with a notice: what the program does and does not do, and that
    GGG approves no third-party tool; "Run" goes on, "Quit" ends it. Then the program checks
    whether Windows has its **English (United States) text recognition**. If it is missing, the program offers to install it: Windows asks for
@@ -132,13 +141,12 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
 The first start opens the settings window. Every later start goes straight to the notification
 area; a click on the tray icon brings the window back.
 
-**SmartScreen and virus scanners.** The executable is not signed. Windows SmartScreen may warn
-about an unknown publisher at the first start ("More info" → "Run anyway"), and a virus scanner
-may flag a new, unsigned program. The source is in this repository; the installation of the
-text recognition runs Windows' own `dism.exe`, no scripts.
+**Build security.** The [workflow](.github/workflows/release.yml) checks the source with CodeQL,
+audits locked NuGet dependencies, runs public tests and scans the extracted files with ClamAV.
+GitHub attestations link the download to its build. The Windows executable has no Authenticode
+signature. SmartScreen can warn about an unknown publisher. Keep security software enabled and
+investigate alerts before running the program. Automated checks cannot guarantee safety.
 
-Settings, the log and diagnoses live in `%LOCALAPPDATA%\poe2pricer`. Deleting the folder
-resets the program.
 
 ## Use
 
@@ -163,6 +171,10 @@ resets the program.
   in the settings, its price stands at the title bar after a moment (the marks are explained
   under Features). The search text of the tab goes into the search box of the stash tab and
   highlights the items that match the profile.
+- In Settings you can enlarge the Exalted and Chaos icons together and the Divine icon
+  separately. Both start at 100% (20 px). At 175% the icon covers a quarter of a regular
+  slot. Small slots and list rows limit the size. You can also give Divine Orbs a red
+  border at any size. Save to apply the changes.
 - "Refresh prices" and "Exit" are in the settings window.
 
 All three keys can be changed in the settings window.
@@ -249,19 +261,9 @@ front. If it stays, press `Alt+F`.
 
 ## Updates
 
-With "Check for updates" on (the default), the program asks github.com once at every start
-whether a newer version is out.
-
-- Installed with the setup: the status line and a tray message name the new version; a click
-  on either downloads and installs it and starts poe2pricer again. Nothing is downloaded or
-  installed without that click.
-- Unpacked from a zip: the status line and a tray message tell you; a click opens the download
-  page, and you unpack the new zip over the old folder or next to it.
-
-Settings stay in `%LOCALAPPDATA%\poe2pricer` either way. The check can be switched off in the
-settings window. What changed in each version: [CHANGELOG.md](CHANGELOG.md) and the notes of
-each release on GitHub; a click on the version number in the program window opens the changelog
-in your browser (the program itself requests nothing for that).
+The optional version check looks at releases of this fork. ZIP copies do not install updates.
+The check compares numeric base versions only, so check the [release page](https://github.com/labaznov/poe2pricer/releases)
+manually for newer Ritual revisions with the same base version. Extract updates into a fresh folder.
 
 ## Trust
 
@@ -280,8 +282,9 @@ here, about 23,000 lines of C#; the files that talk to the network are
   price answer names), poe.gnejs.app and docs.google.com (rumour ratings; the sheet download is
   redirected to googleusercontent.com), api.github.com and github.com (the update check and the
   update itself; the release files come from release-assets.githubusercontent.com), and
-  www.pathofexile.com (the trade site, for waystone and tablet prices: a search as a POST
-  with the query as JSON — a profile's values or the item's — then a GET for the listings; only
+  www.pathofexile.com (the trade site, for waystones, tablets and Expedition gems: a POST
+  with the query as JSON — profile values, item filters or a known gem type and filters —
+  then a GET for the listings, only
   with the live price switched on in the settings, with `Alt+D`, or on "Refresh price" in the
   Waystones or Tablets tab, within the limits the site states in its answers, and after a
   failure only after a pause; without an account or session). An answer
@@ -293,11 +296,9 @@ here, about 23,000 lines of C#; the files that talk to the network are
   through Windows.Gaming.Input, the way Windows presents controllers to any program (A and B,
   or Cross and Circle on a PlayStation pad; pads of other makes are not read). Presses count
   only while a remnant list is open; nothing is sent to the game or the pad, nothing is stored.
-- The updater is Velopack fetching the releases of this repository; the binaries are not
-  signed. The trust is the same as when you download the exe from the releases page yourself:
-  whoever controls this GitHub account. "Check for updates" can be switched off; with it on,
-  nothing is downloaded or installed until you click the message; a zip copy never updates
-  itself.
+- This fork distributes ZIPs only. The optional update notification can open the download page.
+  Executables are unsigned. Verify each ZIP as described above.
+
 - The item art it downloads is the one place where data from the network meets a parser. It
   is decoded by the Windows Imaging Component, the decoder of the Explorer and the browsers,
   patched with Windows, not by the one OpenCV ships; and only after the file's header has
@@ -359,7 +360,7 @@ Needs the .NET 10 SDK on Windows 10 version 2004 or later.
 dotnet build src/Poe2Pricer.App -c Release
 ```
 
-The program is then in `src/Poe2Pricer.App/bin/Release/net10.0-windows10.0.19041.0/` under the
+The program is then in `src/Poe2Pricer.App/bin/Release/net10.0-windows10.0.22621.0/` under the
 repository folder (the default output place of the build). Everything it needs lies beside the
 executable (`data/`). For a folder to ship:
 
@@ -367,8 +368,17 @@ executable (`data/`). For a folder to ship:
 dotnet publish src/Poe2Pricer.App -c Release -r win-x64 --self-contained true -o <folder>
 ```
 
-The setup is packed from that folder with [Velopack](https://velopack.io)'s `vpk` tool
-(`dotnet tool install -g vpk`); `tools/build_release.py` does publish, zips and setup in one go.
+For both portable archives, start with a clean checkout. Use PowerShell 7 on Windows and Python 3.12 or newer.
+
+```powershell
+dotnet restore Poe2Pricer.sln --locked-mode -p:NuGetAuditMode=all -warnaserror
+./tools/portable.ps1
+python -B -X utf8 -m unittest discover -s tests/Release -v
+```
+
+The public workflow runs tests with catalog artwork and synthetic inputs. Full gameplay replay tests
+in `tests/Ritual`, `tests/Stash` and `tests/Expedition` need user-supplied local fixtures. Those captures
+and personal price caches are excluded from this repository and the release packages.
 
 The inputs of a build are fixed: `global.json` names the SDK version, and each project's
 `packages.lock.json` the package versions with their hashes. The release workflow restores in
@@ -438,14 +448,9 @@ the licences of the libraries and fonts used.
 
 ## About the development
 
-poe2pricer was written with an AI coding assistant (Claude by Anthropic). The design, the
-measurements on game pictures, the decisions and the testing in the game are the author's.
-
-**Contributing.** Pull requests are welcome and are merged after the next release, rebased
-onto it: main on GitHub moves only with releases, so a branch taken from it stays a valid base
-until then. Open an issue first and say what you plan, so the work isn't done twice or against
-something that is about to change. Say who or what wrote the code or the translation; it goes
-into the acknowledgements.
+The original author developed poe2pricer with Claude by Anthropic. This independent fork includes
+changes developed with OpenAI Codex. Please identify the fork version when reporting an issue and
+keep private screenshots and diagnostics out of public reports.
 
 ## Licence
 

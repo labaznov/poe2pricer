@@ -49,6 +49,12 @@ public sealed class SettingsViewModel : ObservableObject
     private string floor;
     private string? unit;
     private string priceUnit;
+    private int currencyIconSize;
+    private int divineIconSize;
+    private bool divineIconBorder;
+    private bool highlightDefer;
+    private string deferAbove;
+    private bool deferInvalid;
     private bool startWithWindows;
     private bool extendedDiagnostics;
     private bool tradeInPerson;
@@ -81,6 +87,11 @@ public sealed class SettingsViewModel : ObservableObject
         // A saved unit the list does not know is shown as none and saved as "ex".
         unit = Units.Contains(settings.FloorUnit) ? settings.FloorUnit : null;
         priceUnit = PriceUnits.Contains(settings.PriceUnit) ? settings.PriceUnit : "ex";
+        currencyIconSize = settings.CurrencyIconSize;
+        divineIconSize = settings.DivineIconSize;
+        divineIconBorder = settings.DivineIconBorder;
+        highlightDefer = settings.HighlightDefer;
+        deferAbove = Shown(settings.DeferAboveExalted);
         Switches = AutoSwitch.All.Select(a => new AutoSwitchViewModel(a, a.Get(settings))).ToArray();
         startWithWindows = settings.StartWithWindows;
         extendedDiagnostics = settings.ExtendedDiagnostics;
@@ -151,9 +162,12 @@ public sealed class SettingsViewModel : ObservableObject
             glance = Shown(check);
         if (Number(Floor, out decimal floorValue))
             floor = Shown(floorValue);
+        if (Number(DeferAbove, out decimal threshold))
+            deferAbove = Shown(threshold);
         OnPropertyChanged(nameof(Interval));
         OnPropertyChanged(nameof(Glance));
         OnPropertyChanged(nameof(Floor));
+        OnPropertyChanged(nameof(DeferAbove));
     }
 
     // The language was chosen and saved by the window's list (MainViewModel): the next save
@@ -231,6 +245,48 @@ public sealed class SettingsViewModel : ObservableObject
     {
         get => priceUnit;
         set => SetProperty(ref priceUnit, value);
+    }
+
+    public IReadOnlyList<int> IconSizes => Settings.IconSizes;
+
+    public int CurrencyIconSize
+    {
+        get => currencyIconSize;
+        set => SetProperty(ref currencyIconSize, value);
+    }
+
+    public int DivineIconSize
+    {
+        get => divineIconSize;
+        set => SetProperty(ref divineIconSize, value);
+    }
+
+    public bool DivineIconBorder
+    {
+        get => divineIconBorder;
+        set => SetProperty(ref divineIconBorder, value);
+    }
+
+    public bool HighlightDefer
+    {
+        get => highlightDefer;
+        set => SetProperty(ref highlightDefer, value);
+    }
+
+    public string DeferAbove
+    {
+        get => deferAbove;
+        set
+        {
+            SetProperty(ref deferAbove, value);
+            DeferInvalid = false;
+        }
+    }
+
+    public bool DeferInvalid
+    {
+        get => deferInvalid;
+        private set => SetProperty(ref deferInvalid, value);
     }
 
     public bool StartWithWindows
@@ -425,6 +481,12 @@ public sealed class SettingsViewModel : ObservableObject
         IntervalInvalid = !Seconds(Interval, out double every);
         GlanceInvalid = !Seconds(Glance, out double check);
         FloorInvalid = !Number(Floor, out decimal floorValue);
+        DeferInvalid = !Number(DeferAbove, out decimal threshold) || threshold < 0;
+        if (DeferInvalid)
+        {
+            report(StatusMessage.Error(Texts.Get("InvalidDefer")));
+            return false;
+        }
         if (IntervalInvalid || GlanceInvalid || FloorInvalid)
         {
             report(StatusMessage.Error(Texts.Get("InvalidNotANumber")));
@@ -448,6 +510,7 @@ public sealed class SettingsViewModel : ObservableObject
         Interval = Shown(everyKept);
         Glance = Shown(checkKept);
         Floor = Shown(floorValue);
+        DeferAbove = Shown(threshold);
         var waystones = WaystonesSource?.Invoke();
         var tablets = TabletsSource?.Invoke();
         if (waystones is { Valid: false } || tablets is { Valid: false })
@@ -464,6 +527,11 @@ public sealed class SettingsViewModel : ObservableObject
             FloorValue = floorValue,
             FloorUnit = Unit ?? "ex",
             PriceUnit = PriceUnit,
+            CurrencyIconSize = CurrencyIconSize,
+            DivineIconSize = DivineIconSize,
+            DivineIconBorder = DivineIconBorder,
+            HighlightDefer = HighlightDefer,
+            DeferAboveExalted = threshold,
             StartWithWindows = StartWithWindows,
             ExtendedDiagnostics = ExtendedDiagnostics,
             TradeInPerson = TradeInPerson,

@@ -77,6 +77,24 @@
   <data name="PricesIn" xml:space="preserve">
     <value>Prices in</value>
   </data>
+  <data name="CurrencyIconSize" xml:space="preserve">
+    <value>Exalted / Chaos icon</value>
+  </data>
+  <data name="DivineIconSize" xml:space="preserve">
+    <value>Divine icon</value>
+  </data>
+  <data name="HighlightDefer" xml:space="preserve">
+    <value>Ritual outline above</value>
+  </data>
+  <data name="TipDefer" xml:space="preserve">
+    <value>A green outline marks each Ritual reward worth more than this many Exalted Orbs. Uses the current league rate before rounding. You choose whether to defer the item.</value>
+  </data>
+  <data name="InvalidDefer" xml:space="preserve">
+    <value>Enter a Ritual threshold of zero or more in Exalted Orbs.</value>
+  </data>
+  <data name="DivineIconBorder" xml:space="preserve">
+    <value>Red border around Divine Orbs</value>
+  </data>
   <data name="TipPriceUnit" xml:space="preserve">
     <value>The unit prices are written in: Exalted or Chaos Orbs. From one Divine Orb on they are always in Divine. The price floor above has its own unit.</value>
   </data>
@@ -812,7 +830,7 @@ Details: {1}</value>
     <value>Live price from the trade site</value>
   </data>
   <data name="TipLiveTradePrice" xml:space="preserve">
-    <value>Live price at the tooltip of a waystone or tablet: the trade site is asked for the cheapest offer like it, and the price stands at the right end of the title bar. Off: nothing is asked and nothing drawn at the tooltip; the key "Force live price" asks all the same.</value>
+    <value>Live price at the tooltip of a waystone or tablet: the trade site is asked for the cheapest offer like it, and the price stands at the right end of the title bar. Off: nothing is asked and nothing drawn at the tooltip; the key "Force live price" asks all the same. Expedition gems are priced automatically too. Results are cached for six hours. ≈ means an estimate without a level.</value>
   </data>
   <data name="NoticeTitle" xml:space="preserve">
     <value>BEFORE THE FIRST START</value>

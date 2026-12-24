@@ -21,8 +21,8 @@ public sealed record Settings
     // (TooltipGameWindow.Exact).
     public string ExactKey { get; init; } = "Alt+D";
 
-    // The live price at a waystone's or tablet's tooltip, asked on the trade site by itself;
-    // off, nothing is asked or drawn at the tooltip. One switch for both kinds (21.10.2026);
+    // Automatic trade prices for waystone/tablet tooltips and Expedition gems;
+    // off, no new automatic lookups are scheduled. For waystones and tablets,
     // the exact-price key (ExactKey) asks even while it is off.
     public bool LiveTradePrice { get; init; }
 
@@ -64,6 +64,16 @@ public sealed record Settings
     // is always div). Late in a league exalts are cheap and the numbers grow long; chaos is
     // then the unit traders use (asked for on reddit, 19.10.2026).
     public string PriceUnit { get; init; } = "ex";
+
+    // Percent of the original 20 px icon in a regular slot.
+    public static IReadOnlyList<int> IconSizes { get; } = [100, 120, 140, 160, 175];
+    public int CurrencyIconSize { get; init => field = IconSizes.Contains(value) ? value : 100; } = 100;
+    public int DivineIconSize { get; init => field = IconSizes.Contains(value) ? value : 100; } = 100;
+    public bool DivineIconBorder { get; init; }
+
+    // Highlight Ritual rewards strictly above this unrounded value in Exalted Orbs.
+    public bool HighlightDefer { get; init; } = true;
+    public decimal DeferAboveExalted { get; init => field = value >= 0 ? value : 20; } = 20;
 
     // Start with Windows (Autostart); off by default.
     public bool StartWithWindows { get; init; }

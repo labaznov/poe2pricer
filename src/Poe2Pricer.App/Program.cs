@@ -182,7 +182,14 @@ public static class Program
         // The settings as they were last saved, for what asks them at the moment (the overlay's
         // timing, which listings count at the trade site).
         var savedSettings = settings;
-        var overlay = Overlays.Create(Orb("Divine_Orb"), Orb("Exalted_Orb"), Orb("Chaos_Orb"), () => savedSettings.ExtendedDiagnostics);
+        var layer = new LabelLayer
+        {
+            Options = settings,
+            Divine = Orb("Divine_Orb"),
+            Exalted = Orb("Exalted_Orb"),
+            Chaos = Orb("Chaos_Orb"),
+        };
+        var overlay = Overlays.Create(layer, () => savedSettings.ExtendedDiagnostics);
         var gameConfig = new GameConfig(settings.GameConfigFile);
         using var screen = new WindowsGameScreen(gameConfig);
         using var prices = new NinjaPrices(settings);
@@ -190,6 +197,7 @@ public static class Program
         // The trade site, asked for waystone prices with poe.ninja's rates for the currencies.
         using var trade = new TradeClient(() => prices.Ready, FileLog.Write);
         trade.InPerson = () => savedSettings.TradeInPerson;
+        using var gems = new GemPrices(trade, Path.Combine(Settings.Folder, "expedition-gems.json"), FileLog.Write, () => savedSettings.LiveTradePrice);
         // The rune chain of the map: learned from the remnant lists and the bars above the
         // remnants, forgotten with the next map (ChainTracker reads the game's Client.txt; until
         // it is found the chain stays off).
@@ -197,7 +205,7 @@ public static class Program
         // The game's explosives counter, for the chain's expedition boundaries (RuneChain.Complete).
         using var explosives = new ExplosivesReader(ui);
         FileLog.Write($"Rune chain: the explosives counter's digits are known for screens {string.Join(", ", explosives.DigitHeights)} px high (the controller block's line and the keyboard button's box)");
-        using var engine = new OverlayEngine(GameWindows.Standard(pipeline, trade, chain), screen, prices, () => rumourBook, settings, TimeProvider.System, FileLog.Write, chain, explosives);
+        using var engine = new OverlayEngine(GameWindows.Standard(pipeline, trade, chain, gems), screen, prices, () => rumourBook, settings, TimeProvider.System, FileLog.Write, chain, explosives);
         chain.Changed += engine.ChainChanged;
         using var chainTracker = new ChainTracker(chain, FileLog.Write);
         // A rumour panel read before the lines were drawn has lines without a name, and on a
@@ -504,6 +512,7 @@ public static class Program
         model.Settings.Saved += s =>
         {
             Texts.Language = s.Language;
+            layer.Options = s;
             gameConfig.Use(s.GameConfigFile);
             engine.Apply(s);
             ApplyCapture(s);
@@ -833,7 +842,7 @@ public static class Program
 
         var background = new BitmapImage(new Uri(Path.GetFullPath(input)));
         // Drawn onto the picture as it is: at the game's part of it, at the picture's scale.
-        var layer = new LabelLayer { Labels = labels, Divine = divine, Exalted = exalted, Chaos = chaos, Rumours = rumours, PixelScale = shot.Scale, Origin = new System.Windows.Point(shot.ScreenBounds.X, shot.ScreenBounds.Y) };
+        var layer = new LabelLayer { Options = settings, Labels = labels, Divine = divine, Exalted = exalted, Chaos = chaos, Rumours = rumours, PixelScale = shot.Scale, Origin = new System.Windows.Point(shot.ScreenBounds.X, shot.ScreenBounds.Y) };
         // The rune chain's strip as the overlay draws it (OverlayEngine.Standing).
         if (RuneStrip.Of(chain.Rows, n => Texts.Get("OverlayRuneChain", n)) is { } made)
         {

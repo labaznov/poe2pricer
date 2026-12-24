@@ -199,7 +199,7 @@ public partial class MainWindow : Window
     private void StatusClicked(object sender, RoutedEventArgs e) =>
         ((MainViewModel)DataContext).StatusClicked(link => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true }));
 
-    public const string OnlineGuide = "https://github.com/saxe78/poe2pricer#readme";
+    public const string OnlineGuide = "https://github.com/labaznov/poe2pricer#readme";
 
     private void OpenGuide(object sender, RoutedEventArgs e)
     {

@@ -1,7 +1,14 @@
 # Changelog
 
-All notable changes to poe2pricer, newest first. The release notes on GitHub say the same
-with more words: https://github.com/saxe78/poe2pricer/releases
+## 1.6.1-ritual.16 · Community fork
+
+- Improved Ritual prices after hovering or rerolling, including socketed items, deferred idols and Kalandra’s Touch.
+- Added green outlines for rewards above a configurable Exalted Orb value and options for larger currency icons and a red Divine border.
+- Fixed missing Rabbit and Panther Idol prices in the stash.
+- Added cached English Expedition skill and support price estimates with exact matching for stated levels.
+- Published portable Windows x64 builds with GitHub build provenance and SHA-256 checksums.
+
+### Upstream history
 
 ## 1.6.1 — 2026-12-17
 

@@ -51,7 +51,7 @@ from datetime import datetime, timezone
 NINJA = "https://poe.ninja"
 STATIC = "https://www.pathofexile.com/api/trade2/data/static"
 POECDN = "https://web.poecdn.com"
-AGENT = "poe2pricer catalog_update (+https://github.com/saxe78/poe2pricer)"
+AGENT = "poe2pricer catalog_update (+https://github.com/labaznov/poe2pricer)"
 # Wie NinjaClient.ExchangeTypes und UniqueTypes.
 EXCHANGE = ["Ritual", "Currency", "Fragments", "Essences", "SoulCores", "Idols", "Runes", "Delirium",
             "Verisium", "Expedition", "Abyss", "Breach", "UncutGems", "LineageSupportGems"]
@@ -153,6 +153,9 @@ def collect(fetcher, leagues, log):
         if url.startswith("/"):
             url = POECDN + url
         p = payload(url)
+        # Der Handel liefert für Rise of the Phoenix noch das Bild des Basisschilds.
+        if name == "Rise of the Phoenix" and p.get("f") == "2DItems/Offhand/Shields/Crest06":
+            p["f"] = "2DItems/Offhand/Shields/Uniques/RisenPhoenix"
         entry = {"kind": kind, "url": url, "art": p.get("f", ""), "w": p.get("w"), "h": p.get("h"),
                  "source": source, "listings": listings}
         old = found.get(name)
@@ -231,7 +234,9 @@ def main():
         cid = id_of(name)
         old = existing.get(cid)
         picture = e["url"]
-        if e["kind"] == "unique" and a.unique_pictures == "poe2db" and e["art"]:
+        # Bei Bluetongue zeigt nur das Handelsbild auch die Schwertscheide.
+        sheathed = name == "Bluetongue" and e["art"] == "2DItems/Weapons/OneHandWeapons/OneHandSwords/Uniques/Bluetongue"
+        if e["kind"] == "unique" and a.unique_pictures == "poe2db" and e["art"] and not sheathed:
             # poe2db legt die Kunst nicht immer unter GGGs Pfad ab (Skysliver: ohne "Uniques/");
             # dann bleibt es beim Bild von poecdn, und der Bericht nennt es.
             picture = f"https://cdn.poe2db.tw/image/Art/{urllib.parse.quote(e['art'])}.webp"

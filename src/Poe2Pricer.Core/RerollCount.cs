@@ -32,10 +32,17 @@ public static class RerollCount
         if (button.X < 0 || button.Y < 0 || button.Right > bgr.Width || button.Bottom > bgr.Height)
             return null;
         using var crop = new Mat(bgr, button.Rect());
+        // Resampling a keyboard digit down to twelve pixels can leave too few pure
+        // whites. Only try the softer edges in the number corner, around a bright core.
+        return Digits(crop, false) ?? (grid.Mode == UiMode.KeyboardMouse ? Digits(crop, true) : null);
+    }
+
+    private static bool[]? Digits(Mat crop, bool softened)
+    {
         using var white = new Mat();
         using var black = new Mat();
-        Cv2.InRange(crop, Scalar.All(Tune.DigitWhite), Scalar.All(255), white);
-        Cv2.InRange(crop, Scalar.All(0), Scalar.All(Tune.DigitBlack), black);
+        Cv2.InRange(crop, Scalar.All(softened ? Tune.SoftWhite : Tune.DigitWhite), Scalar.All(255), white);
+        Cv2.InRange(crop, Scalar.All(0), Scalar.All(softened ? Tune.SoftBlack : Tune.DigitBlack), black);
         using var labels = new Mat();
         int areas = Cv2.ConnectedComponents(white, labels, PixelConnectivity.Connectivity8, MatType.CV_32S);
         int width = crop.Cols,
@@ -52,6 +59,12 @@ public static class RerollCount
         {
             if (pixels[area] is not { Count: var size } own || size < Tune.DigitPixels)
                 continue;
+            if (softened)
+            {
+                if (own.Any(p => p % width >= width / 2 || p / width < height * 2 / 3)
+                    || !own.Any(p => Bright(crop.At<Vec3b>(p / width, p % width))))
+                    continue;
+            }
             // The border: every pixel next to the area that is not part of it.
             var border = new HashSet<int>();
             foreach (int p in own)
@@ -72,6 +85,9 @@ public static class RerollCount
         }
         return any ? digits : null;
     }
+
+    private static bool Bright(Vec3b pixel) =>
+        pixel.Item0 >= Tune.DigitCore && pixel.Item1 >= Tune.DigitCore && pixel.Item2 >= Tune.DigitCore;
 }
 
 // The reroll button as it was when its number was taken: its picture and where the number

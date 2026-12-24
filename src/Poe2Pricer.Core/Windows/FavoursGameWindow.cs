@@ -8,11 +8,10 @@ namespace Poe2Pricer.Core;
 // What was read once stays. Every cell is remembered as it looked when
 // it was read (CellMemory), and each later frame is compared with that: a covered cell loses its
 // label and keeps its name, a greyed-out or deferred one keeps both, a bought item leaves the
-// empty cell, a cell that was covered when it was read is read once it is free. Only another
-// roll reads everything again, and a roll is what the game says it is: another number on the
-// reroll button (RerollMark). The look of the cells is no measure of a new roll: frames coming
-// and going around deferred items, greying and the cursor together pass for one, everything
-// would be read again, and a greyed-out omen named by its tooltip would be "!" once more.
+// empty cell, a cell that was covered when it was read is read once it is free. The reroll
+// number normally signals a new roll. If that signal is missed, a changed grid only prompts
+// a check. Multiple newly identified items must contradict the remembered roll before it is
+// replaced. Defer frames, greying and the cursor can change many cells on their own.
 // Where a tooltip lies is guessed from its outline (OccluderDetector) only at the first look,
 // for cells that have no picture yet: the guess breaks over a bright scene, under the
 // performance overlay and on the title bar of Vaal uniques.
@@ -416,11 +415,32 @@ public sealed class FavoursGameWindow(Pipeline pipeline) : IGameWindow
                 FirstLook?.Dispose();
                 return await Kind.ReadAsync(frame, grid ?? known);
             }
-            // The button was covered when the window was read: its number is taken as soon as
-            // no popup lies on it. A roll before that cannot be told.
+            // The button may have been covered, or have the same count on a new roll.
+            // Compare item identities before ReadFreed treats old cells as purchases.
+            if (grid is not null && Replacements(frame.Image, looks))
+            {
+                var fresh = await Kind.ReadAsync(frame, grid);
+                var changed = fresh.Scan.Items.Where(i => Certain(i) && CellsOf(i).Any(c => looks[c] is { Replaced: true })).ToArray();
+                if (Agreement(this, changed).Other.Length >= Tune.SameRollItems)
+                {
+                    context.Log("new roll detected, rescanning (replaced rewards)");
+                    FirstLook?.Dispose();
+                    return fresh;
+                }
+            }
+            // Take a missing button reference as soon as it becomes visible.
             if (Number is null)
                 now = now with { Number = Mark(frame.Image, known, Pipeline.Occluders.Detect(frame.Image, known, frame.Popup, frame.TextSize)) };
             return now.ReadFreed(frame, picture, looks, context);
+        }
+
+        // Two separate old items must have lost their art to occupied cells. An empty
+        // space after a purchase or several changed cells of one large item do not count.
+        private bool Replacements(Mat frame, CellLook?[] looks)
+        {
+            var occupied = Occupancy(frame, Scan.Grid!);
+            return Scan.Items.Where(i => CellsOf(i).Any(c => looks[c] is { Replaced: true } && occupied(c)))
+                .Take(Tune.SameRollItems).Count() == Tune.SameRollItems;
         }
 
         // A roll was once told before the player rolled, and the real roll after it was not
@@ -457,6 +477,11 @@ public sealed class FavoursGameWindow(Pipeline pipeline) : IGameWindow
             var memory = Memory.With(picture, gone, _ => false);
             var items = Scan.Items.Where(i => !CellsOf(i).All(gone.Contains)).ToArray();
             var doubtful = Doubtful.Select((d, c) => d && !gone.Contains(c)).ToArray();
+            // Within one roll a known large reward can be bought or covered, never split.
+            // A bright tooltip edge alone must not replace its stored picture.
+            static bool Large(ItemMatch i) => Certain(i) && (i.Columns > 1 || i.Rows > 1);
+            var known = items.Where(Large).SelectMany(CellsOf).ToHashSet();
+            wanted.ExceptWith(known);
             if (wanted.Count == 0)
                 return this with { Scan = Scan with { Items = items }, Memory = memory, Doubtful = doubtful };
 
@@ -465,17 +490,34 @@ public sealed class FavoursGameWindow(Pipeline pipeline) : IGameWindow
             Occluder[] popups = [];
             // A tooltip's title bar over a cell that waits for its picture is bright enough not to
             // count as Covered: there too the outlines decide.
-            if (wanted.Any(c => looks[c] is null || drawn.Contains(c)))
+            bool checkedPopups = wanted.Any(c => looks[c] is null || drawn.Contains(c));
+            if (checkedPopups)
             {
                 popups = Placed(Pipeline.Occluders.Detect(frame.Image, Scan.Grid!, frame.Popup, frame.TextSize), frame, Scan);
                 if (gone.Count == 0 && wanted.All(c => looks[c] is null) && Boxes(popups).SequenceEqual(Popups))
                     return this with { Seen = (frame, popups) };
             }
             var scan = Pipeline.Scan(frame.Image, Scan.Grid!);
+            // A tooltip can leave us with a price on a fragment. Its bright title bar
+            // also makes the real item look dark when the tooltip goes. Trust the whole
+            // match over that comparison, but never over a popup still on the frame.
+            var whole = scan.Items.Where(i => Large(i)
+                && !CellsOf(i).Any(gone.Contains)
+                && items.Any(old => old.Bounds != i.Bounds && old.Bounds.X >= i.Bounds.X && old.Bounds.Y >= i.Bounds.Y
+                    && old.Bounds.Right <= i.Bounds.Right && old.Bounds.Bottom <= i.Bounds.Bottom))
+                .SelectMany(CellsOf).ToHashSet();
+            if (whole.Count > 0 && !checkedPopups)
+                popups = Placed(Pipeline.Occluders.Detect(frame.Image, Scan.Grid!, frame.Popup, frame.TextSize), frame, scan);
             var blocked = Blocked(scan, popups);
             foreach (int c in cells)
-                if (looks[c] is { Covered: true } && !gone.Contains(c))
+                if (!whole.Contains(c) && (known.Contains(c) || looks[c] is { Covered: true } && !gone.Contains(c)))
                     blocked[c] = true;
+            if (whole.Count > 0)
+            {
+                wanted.UnionWith(whole);
+                items = items.Where(old => !CellsOf(old).Any(whole.Contains)).ToArray();
+                memory = memory.Forget(whole.Where(c => blocked[c]));
+            }
 
             bool Free(ItemMatch item) => !CellsOf(item).Any(c => blocked[c]);
             var read = scan.Items.Where(i => Free(i) && CellsOf(i).Any(wanted.Contains)).Select(i => Inherit(i, Carried)).ToArray();
