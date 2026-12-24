@@ -4,6 +4,7 @@
 
 - Improved Ritual prices after hovering or rerolling, including socketed items, deferred idols and Kalandra’s Touch.
 - Added green outlines for rewards above a configurable Exalted Orb value and options for larger currency icons and a red Divine border.
+- New profiles start with 140% currency icons, a red border around a 175% Divine icon, green outlines above 20 ex and live trade prices enabled. Existing saved choices take precedence.
 - Fixed missing Rabbit and Panther Idol prices in the stash.
 - Added cached English Expedition skill and support price estimates with exact matching for stated levels.
 - Published portable Windows x64 builds with GitHub build provenance and SHA-256 checksums.

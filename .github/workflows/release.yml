@@ -124,6 +124,7 @@ jobs:
         run: |
           set -euo pipefail
           (cd release && sha256sum --check --strict SHA256SUMS.txt)
+          mkdir -p scan
           for zip in release/*.zip; do
             unzip -q "$zip" -d "scan/$(basename "$zip" .zip)"
           done

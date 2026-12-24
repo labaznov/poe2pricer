@@ -24,7 +24,7 @@ public sealed record Settings
     // Automatic trade prices for waystone/tablet tooltips and Expedition gems;
     // off, no new automatic lookups are scheduled. For waystones and tablets,
     // the exact-price key (ExactKey) asks even while it is off.
-    public bool LiveTradePrice { get; init; }
+    public bool LiveTradePrice { get; init; } = true;
 
     // Trade prices (live and profile): Instant Buyout only (false), or also sellers online in
     // person (true) — TradeClient.InPerson.
@@ -67,9 +67,9 @@ public sealed record Settings
 
     // Percent of the original 20 px icon in a regular slot.
     public static IReadOnlyList<int> IconSizes { get; } = [100, 120, 140, 160, 175];
-    public int CurrencyIconSize { get; init => field = IconSizes.Contains(value) ? value : 100; } = 100;
-    public int DivineIconSize { get; init => field = IconSizes.Contains(value) ? value : 100; } = 100;
-    public bool DivineIconBorder { get; init; }
+    public int CurrencyIconSize { get; init => field = IconSizes.Contains(value) ? value : 100; } = 140;
+    public int DivineIconSize { get; init => field = IconSizes.Contains(value) ? value : 100; } = 175;
+    public bool DivineIconBorder { get; init; } = true;
 
     // Highlight Ritual rewards strictly above this unrounded value in Exalted Orbs.
     public bool HighlightDefer { get; init; } = true;

@@ -10,8 +10,9 @@
 The overlay reads the Path of Exile 2 window and displays market prices. This fork improves Ritual
 recognition and rerolls, restores missing idol prices, and adds configurable currency icons, a red
 Divine border, and green Ritual outlines above a threshold (20 ex by default). English Expedition
-gem rewards use cached trade listings when live pricing is enabled. See [Trust](#trust) for the network
-requests and local data. The screenshots below are from the upstream guide.
+gem rewards use cached trade listings. Live trade prices are on by default for new users.
+Disable them in **Settings → Prices and display** to stop automatic trade lookups for gems,
+waystones and tablets. See [Trust](#trust) for network requests and local data. The screenshots below are from the upstream guide.
 
 | Ritual (Favours) | Stash tabs |
 |---|---|
@@ -172,9 +173,10 @@ investigate alerts before running the program. Automated checks cannot guarantee
   under Features). The search text of the tab goes into the search box of the stash tab and
   highlights the items that match the profile.
 - In Settings you can enlarge the Exalted and Chaos icons together and the Divine icon
-  separately. Both start at 100% (20 px). At 175% the icon covers a quarter of a regular
-  slot. Small slots and list rows limit the size. You can also give Divine Orbs a red
-  border at any size. Save to apply the changes.
+  separately. New profiles use 140% for Exalted and Chaos, and 175% for Divine with a red
+  border. At 175% the icon covers a quarter of a regular slot. Small slots and list rows
+  limit the size. To restore the original appearance, choose 100% for both sizes and
+  turn off the red border. Save to apply the changes.
 - "Refresh prices" and "Exit" are in the settings window.
 
 All three keys can be changed in the settings window.

@@ -62,8 +62,12 @@ internal static class LabelLayerTests
         var rune = Render(price with { Bounds = new Box(0, 0, 50, 40), Text = null, Frame = "neutral" });
         Check("§5 A rune marker stays 20 pixels wide", rune.Width == 20);
 
-        var standard = Render(price, options: new Settings());
-        Check("§6 Default Divine icon is 20 px and unframed", standard.Icon == new Rect(46, 4, 20, 20) && standard.Red == 0);
+        var original = JsonSerializer.Deserialize<Settings>(
+            """{"currencyIconSize":100,"divineIconSize":100,"divineIconBorder":false,"liveTradePrice":false}""", JsonFiles.Options)!;
+        var standard = Render(price, options: original);
+        Check("§6 Explicit 100% Divine icon is 20 px and unframed", standard.Icon == new Rect(46, 4, 20, 20) && standard.Red == 0);
+        Check("F1 §5 Saved opt-outs and the original currency size survive upgrades", !original.LiveTradePrice
+            && Render(price with { Unit = "ex" }, options: original).Icon.Width == 20);
         var invalid = JsonSerializer.Deserialize<Settings>("""{"divineIconSize":999,"currencyIconSize":-5}""", JsonFiles.Options)!;
         Check("§6 Invalid sizes use the original size", Render(price, options: invalid).Icon.Width == 20
             && Render(price with { Unit = "ex" }, options: invalid).Icon.Width == 20);
@@ -117,7 +121,18 @@ internal static class LabelLayerTests
         try
         {
             var file = Path.Combine(folder.FullName, "settings.json");
-            var model = new MainViewModel(new Settings(), ["Standard"], RumourBook.LoadCached(folder.FullName), store: s => s.Save(file));
+            var initial = Settings.Load(file, out _);
+            Check("F1 §5 A new profile enables live prices and retains the startup notice",
+                initial is { LiveTradePrice: true, TradeInPerson: false, NoticeShown: false, ExtendedDiagnostics: false, StartWithWindows: false });
+            Check("F1 §5 Default Divine covers a quarter of the cell with a red border",
+                Render(price, options: initial) is { Icon.Width: 35, Icon.Height: 35 } fresh && fresh.Framed());
+            Check("F1 §5 Default Exalted icon is 140 percent", Render(price with { Unit = "ex" }, options: initial).Icon.Width == 28);
+            var classic = new MainWindow(new MainViewModel(original, ["Standard"], RumourBook.LoadCached(folder.FullName), store: s => s.Save(file)), "");
+            WindowPicture.Of(classic, 0);
+            Check("§6 Explicit original settings open unchanged", classic.FindName("currencySize") is ComboBox { SelectedItem: 100 }
+                && classic.FindName("divineSize") is ComboBox { SelectedItem: 100 }
+                && classic.FindName("divineBorder") is CheckBox { IsChecked: false });
+            var model = new MainViewModel(initial, ["Standard"], RumourBook.LoadCached(folder.FullName), store: s => s.Save(file));
             var window = new MainWindow(model, "");
             WindowPicture.Of(window, 0);
             var currency = window.FindName("currencySize") as ComboBox;
@@ -125,7 +140,7 @@ internal static class LabelLayerTests
             var border = window.FindName("divineBorder") as CheckBox;
             Check("§8 Both lists offer all sizes", currency?.Items.Cast<int>().SequenceEqual([100, 120, 140, 160, 175]) == true
                 && divine?.Items.Cast<int>().SequenceEqual([100, 120, 140, 160, 175]) == true);
-            Check("§6 Settings start with the original appearance", currency?.SelectedItem is 100 && divine?.SelectedItem is 100 && border?.IsChecked == false);
+            Check("F1 §5 Settings show the fork defaults", currency?.SelectedItem is 140 && divine?.SelectedItem is 175 && border?.IsChecked == true);
             currency?.SetCurrentValue(ComboBox.SelectedItemProperty, 160);
             divine?.SetCurrentValue(ComboBox.SelectedItemProperty, 120);
             border?.SetCurrentValue(CheckBox.IsCheckedProperty, true);
