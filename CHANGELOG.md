@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0 · Exile Lens
+
+- Ritual Fix is now Exile Lens. Run `ExileLens.exe` from the extracted Windows x64 ZIP. Existing settings and shortcuts for in-game actions are preserved.
+- A new lens icon, gold wordmark and turquoise controls distinguish the overlay in the tray and settings. Ritual price colours and defer warnings keep their meaning.
+- A socket in the middle of Guiding Palm no longer creates a separate idol price. The overlay checks the full 2×3 item using the visible artwork.
+
 ## 1.6.1-ritual.22 · Community fork
 
 - Ritual now distinguishes valuable new rewards (solid red), deferred rewards (green) and deferred rewards at risk (dashed red). All three use the same threshold in Settings.

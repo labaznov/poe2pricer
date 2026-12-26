@@ -11,7 +11,7 @@ namespace Poe2Pricer.Ui.Views;
 // to a new row, the links.
 public partial class MainWindow : Window
 {
-    // The symbol in the title bar is 36 high; twice that covers scalings up to 200 %.
+    // Use a high-resolution source even when the title icon is displayed at 44 DIPs.
     private const int TitleIconPixels = 64;
 
     // The guide (data/guide/README.html beside the program); without one, or when it is

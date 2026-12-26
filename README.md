@@ -1,18 +1,28 @@
-# poe2pricer · Ritual Fix
+<p align="center"><img src="assets/ExileLens.svg" width="136" height="136" alt=""></p>
+<h1 align="center">Exile Lens</h1>
+<p align="center">Price overlay for Path of Exile 2 · Windows x64 · English / Deutsch / Русский</p>
+<p align="center"><a href="https://github.com/labaznov/poe2pricer/releases/latest"><strong>Download Exile Lens</strong></a> · <a href="#download-and-install">Verify &amp; install</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/labaznov/poe2pricer/actions/workflows/release.yml">Build checks</a></p>
 
-**Unofficial Windows x64 fork** of [saxe78/poe2pricer](https://github.com/saxe78/poe2pricer) 1.6.1.
-[Download a portable ZIP](https://github.com/labaznov/poe2pricer/releases) · [Verify the build](#download-and-install) · [Build logs](https://github.com/labaznov/poe2pricer/actions/workflows/release.yml)
+Exile Lens shows prices next to rewards as you play. In Ritual, **red** marks a valuable item you haven't deferred, **green** marks a deferred item, and **dashed red** warns that a deferred reward may disappear. Choose the value threshold in Settings.
 
-**По-русски** — на странице [выпусков](https://github.com/labaznov/poe2pricer/releases) скачайте ZIP без
-`framework-dependent`, распакуйте в отдельную папку и запустите `poe2pricer.exe` из папки `poe2pricer`.
-Этот архив уже включает .NET. Для проверки файла используйте команды ниже. У программы нет подписи издателя Windows.
+**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/poe2pricer/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows.
+
+<details>
+<summary>Preview the settings · Посмотреть настройки</summary>
+
+![Exile Lens settings](data/guide/window-settings.png)
+![Настройки Exile Lens](data/guide/window-settings-ru.png)
+
+</details>
+
+An unofficial community fork of [saxe78/poe2pricer 1.6.1](https://github.com/saxe78/poe2pricer) under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
 The overlay reads the Path of Exile 2 window and displays market prices. This fork improves Ritual
 recognition and rerolls, restores missing idol prices, and adds configurable currency icons, a red
 Divine border, and Ritual outlines based on defer status (above 20 ex by default). English Expedition
 gem rewards use cached trade listings. Live trade prices are on by default for new users.
 Disable them in **Settings → Prices and display** to stop automatic trade lookups for gems,
-waystones and tablets. See [Trust](#trust) for network requests and local data. The screenshots below are from the upstream guide.
+waystones and tablets. See [Trust](#trust) for network requests and local data. The gameplay examples below come from the upstream guide.
 
 | Ritual (Favours) | Stash tabs |
 |---|---|
@@ -56,7 +66,7 @@ waystones and tablets. See [Trust](#trust) for network requests and local data. 
   socketables): a price at every filled slot.
 - **Island Rumours** panel of the Atlas: the community rating of each rumour next to its line,
   with your own ratings and notes on top. The panel shows three rumours at a time and rolls
-  them anew when you move an item in the inventory; poe2pricer recognises the island by the sea
+  them anew when you move an item in the inventory; Exile Lens recognises the island by the sea
   chart around it and collects the rumours over the rolls: rumours seen before are listed
   under the table, new ones are marked, and an **expedition tier** sums the island up. Opening
   the panel again without moving anything shows the same three and counts as no roll; with
@@ -123,20 +133,20 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
 ## Download and install
 
 1. Choose a ZIP from [this fork's releases](https://github.com/labaznov/poe2pricer/releases).
-   Most people should use `poe2pricer-<version>-win-x64.zip`, which includes the runtime.
+   Most people should use `ExileLens-<version>-win-x64.zip`, which includes the runtime.
    The smaller `-framework-dependent.zip` requires the [x64 .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 2. Before opening the ZIP, compare its hash with the release's `SHA256SUMS.txt` and the public
    build log. With [GitHub CLI](https://cli.github.com/) you can also verify the GitHub build
    attestation. In PowerShell, set the path to the ZIP you downloaded.
 
    ```powershell
-   $zip = ".\poe2pricer-1.6.1-ritual.22-win-x64.zip"
+   $zip = ".\ExileLens-2.0.0-win-x64.zip"
    Get-FileHash -Algorithm SHA256 $zip
    gh attestation verify $zip --repo labaznov/poe2pricer --signer-workflow labaznov/poe2pricer/.github/workflows/release.yml
    ```
 
    If verification fails, stop. Otherwise extract the whole archive into a new folder, close other
-   copies of poe2pricer and run `poe2pricer/poe2pricer.exe`. The fork shares settings with the original
+   copies of Exile Lens or poe2pricer and run `ExileLens/ExileLens.exe`. The fork shares settings with the original
    under `%LOCALAPPDATA%\poe2pricer`.
 
 3. The first start begins with a notice: what the program does and does not do, and that
@@ -235,15 +245,14 @@ the live price switched on in Settings → Prices and display, and the "Stash" s
 `%LOCALAPPDATA%\poe2pricer\log.txt` says what the program saw ("hidden: …" lines name the
 reason).
 
-**A price is wrong or missing.** Press `Ctrl+Alt+F` while it is on screen and open an issue
-with the files from `%LOCALAPPDATA%\poe2pricer\diagnostics` (the picture shows your game at that
-moment).
+**A price is wrong or missing.** Press `Ctrl+Alt+F` while the problem is visible.
+The screenshot and report in `%LOCALAPPDATA%\poe2pricer\diagnostics` are private. Check for personal information before sharing anything.
 
 **A hotkey with Shift does not work in the game.** Since Path of Exile 2 1.0, Shift jumps into
 the search field of the window that is open. Choose a combination without Shift in
 Settings → Hotkeys; the standard key for a diagnosis is `Ctrl+Alt+F` since 1.6.0.
 
-**"poe2pricer needs the English text recognition of Windows."** Let the program install it
+**"Exile Lens needs the English text recognition of Windows."** Let the program install it
 (administrator rights, a few minutes), or install it yourself: Windows Settings → Time &
 language → Language & region → Add a language → English (United States), with the optional
 feature "Text recognition" ticked; or, as administrator,
@@ -251,7 +260,7 @@ feature "Text recognition" ticked; or, as administrator,
 that it needs a restart to finish, restart it through Settings → Windows Update → Restart now:
 a restart from the Start menu may put the pending work off again.
 
-**The game stutters while poe2pricer runs.** The automatic scan looks at the game a few times
+**The game stutters while Exile Lens runs.** The automatic scan looks at the game a few times
 a second. Raise the two scan intervals in Settings → Auto-scan, or untick the windows you do
 not need there; `Alt+F` still works with all of them off. A look costs about 2 ms with
 "Capture the game window only" on and 8 ms with it off.
@@ -270,8 +279,8 @@ front. If it stays, press `Alt+F`.
 ## Updates
 
 The optional version check looks at releases of this fork. ZIP copies do not install updates.
-The check compares numeric base versions only, so check the [release page](https://github.com/labaznov/poe2pricer/releases)
-manually for newer Ritual revisions with the same base version. Extract updates into a fresh folder.
+Extract updates into a fresh folder. Older Ritual Fix builds share the same profile.
+Keep the `%LOCALAPPDATA%\poe2pricer` folder when upgrading.
 
 ## Trust
 
@@ -327,7 +336,7 @@ here, about 23,000 lines of C#; the files that talk to the network are
 
 ## Third-party tools and GGG
 
-poe2pricer is a third-party tool, and Grinding Gear Games approves none. What they have said
+Exile Lens is a third-party tool, and Grinding Gear Games approves none. What they have said
 about such tools, in their words:
 
 - The policy, relayed by Bex_GGG in 2020: "You may not run programs that interact with the
@@ -344,7 +353,7 @@ about such tools, in their words:
   clause 7, forbid modifying the client or its data, "automated software or bots" in relation
   to the services, and connecting to the servers through anything but the game client.
 
-Where poe2pricer stands to that, so you can judge for yourself:
+Where Exile Lens stands to that, so you can judge for yourself:
 
 - It sends no input to the game: no key, no click, nothing on a timer. The "one action per
   key press" rule is about inputs, and this tool makes none, whether a scan runs by itself or
@@ -392,7 +401,7 @@ The inputs of a build are fixed: `global.json` names the SDK version, and each p
 `packages.lock.json` the package versions with their hashes. The release workflow restores in
 locked mode (`-p:RestoreLockedMode=true`), so it fails rather than take another version.
 
-`poe2pricer.exe --render <picture> <output>` draws the overlay onto a screenshot (this is how
+`ExileLens.exe --render <picture> <output>` draws the overlay onto a screenshot (this is how
 the pictures above were made).
 
 ## Translations

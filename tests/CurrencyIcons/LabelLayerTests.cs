@@ -185,6 +185,11 @@ internal static class LabelLayerTests
             var model = new MainViewModel(initial, ["Standard"], RumourBook.LoadCached(folder.FullName), store: s => s.Save(file));
             var window = new MainWindow(model, "");
             WindowPicture.Of(window, 0);
+            Check("F3 §1 Window and tray identify the portable release", window.Title == "Exile Lens"
+                && AppInfo.NameAndVersion == $"Exile Lens v{AppInfo.Version}" && AppInfo.UserAgent.StartsWith("ExileLens/"));
+            Check("F3 §1 Updates cross the previous Ritual version", UpdateCheck.Newer("1.6.1-ritual.22", "v" + AppInfo.Version));
+            Check("F3 §2 The title uses a distinct turquoise lens colour",
+                Poe2Pricer.Ui.Theme.Current.Accent.G > Poe2Pricer.Ui.Theme.Current.Accent.R);
             var currency = window.FindName("currencySize") as ComboBox;
             var divine = window.FindName("divineSize") as ComboBox;
             var border = window.FindName("divineBorder") as CheckBox;

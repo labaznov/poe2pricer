@@ -19,7 +19,7 @@ public sealed class AskWindow : Window
     {
         var look = PricerTheme.Load();
         Resources.MergedDictionaries.Add(look);
-        Title = "poe2pricer";
+        Title = Poe2Pricer.Core.AppInfo.Name;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;
@@ -64,7 +64,7 @@ public sealed class AskWindow : Window
 
     private const double TextWidth = 400;
 
-    // The question as a picture, without a screen (poe2pricer --render-settings with
+    // The question as a picture, without a screen (ExileLens --render-settings with
     // POE2PRICER_ASK; how it looks before it is shown to anyone).
     public static BitmapSource Picture(string caption, string text, params string[] answers) =>
         Picture(caption, text, TextWidth, answers);

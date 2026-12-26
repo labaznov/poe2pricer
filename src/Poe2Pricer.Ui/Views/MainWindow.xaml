@@ -6,7 +6,7 @@
         xmlns:core="clr-namespace:Poe2Pricer.Core;assembly=Poe2Pricer.Core"
         xmlns:vm="clr-namespace:Poe2Pricer.Ui.ViewModels"
         xmlns:views="clr-namespace:Poe2Pricer.Ui.Views"
-        Title="poe2pricer"
+        Title="{x:Static core:AppInfo.Name}"
         SizeToContent="WidthAndHeight" ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
         FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
   <!-- The Windows title bar is gone, the window draws every part of itself.
@@ -163,20 +163,21 @@
          58 high: lower, symbol and two lines of text stand only 5 to 7 from the upper edge
          and look stuck to it. -->
     <DockPanel DockPanel.Dock="Top" Height="58" Margin="18,0,14,0">
+      <Border DockPanel.Dock="Bottom" Height="1" Background="{StaticResource LineLight}"/>
       <Button DockPanel.Dock="Right" Style="{StaticResource ChromeButton}" Command="{x:Static SystemCommands.CloseWindowCommand}" ToolTip="{views:Text TipClose}">
         <Path Data="M0,0 L10,10 M10,0 L0,10" StrokeThickness="1" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
       </Button>
       <Button DockPanel.Dock="Right" Style="{StaticResource ChromeButton}" Command="{x:Static SystemCommands.MinimizeWindowCommand}" ToolTip="{views:Text TipMinimize}">
         <Path Data="M0,0 L10,0" StrokeThickness="1" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
       </Button>
-      <Image x:Name="titleIcon" DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,10,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <Image x:Name="titleIcon" DockPanel.Dock="Left" Width="44" Height="44" Margin="0,0,12,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
       <StackPanel VerticalAlignment="Center">
         <StackPanel Orientation="Horizontal">
-          <TextBlock Text="poe2pricer" FontSize="15" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+          <TextBlock FontFamily="Georgia" FontSize="20" Foreground="{StaticResource Text}"><Run Text="Exile "/><Run Text="Lens" Foreground="{StaticResource Gold}"/></TextBlock>
           <!-- The version is a link to the changelog on github.com (E6): a click opens the browser. It
                lies in the caption area (WindowChrome), which takes every click for dragging unless
                the element is marked hit-test visible — without the mark, no click and no tooltip. -->
-          <TextBlock FontSize="10.5" Margin="8,0,0,2" VerticalAlignment="Bottom" ToolTip="{views:Text TipVersion}" WindowChrome.IsHitTestVisibleInChrome="True"><Hyperlink NavigateUri="{Binding Source={x:Static core:AppInfo.ChangelogPage}}" Foreground="{StaticResource Muted}" RequestNavigate="OpenLink"><Run Text="{Binding Version, Mode=OneWay}"/></Hyperlink></TextBlock>
+          <TextBlock FontSize="11" Margin="10,0,0,3" VerticalAlignment="Bottom" ToolTip="{views:Text TipVersion}" WindowChrome.IsHitTestVisibleInChrome="True"><Hyperlink NavigateUri="{Binding Source={x:Static core:AppInfo.ChangelogPage}}" Foreground="{StaticResource Accent}" RequestNavigate="OpenLink"><Run Text="{Binding Version, Mode=OneWay}"/></Hyperlink></TextBlock>
         </StackPanel>
         <TextBlock Text="{views:Text Subtitle}" FontSize="10.5" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
       </StackPanel>

@@ -19,7 +19,7 @@ public sealed class Palette : ResourceDictionary
         }
         // The corner fittings: brass running from light to dark, as on a worked metal edge.
         var ornament = new LinearGradientBrush(
-            [new GradientStop(theme.AccentHover, 0), new GradientStop(theme.Accent, .45), new GradientStop(theme.AccentDark, 1)],
+            [new GradientStop(theme.Gold, 0), new GradientStop(theme.Gold, .45), new GradientStop(theme.LineLight, 1)],
             new System.Windows.Point(0, 0),
             new System.Windows.Point(1, 1)
         );

@@ -12,10 +12,10 @@ using Poe2Pricer.Ui.Views;
 
 namespace Poe2Pricer.App;
 
-// poe2pricer                       Overlay mit Tastenauslöser, Programmfenster und Infobereich.
-// poe2pricer --render-settings <out.png>   Einstellungsfenster als Bild (Prüfung ohne Bildschirm;
+// ExileLens                       Overlay mit Tastenauslöser, Programmfenster und Infobereich.
+// ExileLens --render-settings <out.png>   Einstellungsfenster als Bild (Prüfung ohne Bildschirm;
 //   POE2PRICER_TAB=1: Tab Rumours). Vergleich mit dem Sollbild: tools/fenster_vergleich.py.
-// poe2pricer --render <in.png> <out.png> [<vorher.png> ...]
+// ExileLens --render <in.png> <out.png> [<vorher.png> ...]
 //                                  (POE2PRICER_GAME_LANGUAGE=de, POE2PRICER_GAME_TEXTSIZE=large /
 //                                  extra_large, POE2PRICER_GAME_POPUP=1.25: wie der Client stand,
 //                                  als das Bild entstand)
@@ -73,7 +73,7 @@ public static class Program
         catch (Exception e) when (args.Length == 0)
         {
             FileLog.Write("Error (start): " + e);
-            MessageBox.Show(Texts.Get("StartFailed", Texts.Shown(e), FileLog.Place), "poe2pricer", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Texts.Get("StartFailed", Texts.Shown(e), FileLog.Place), AppInfo.Name, MessageBoxButton.OK, MessageBoxImage.Error);
             return 1;
         }
         finally
@@ -151,7 +151,7 @@ public static class Program
                 shownModel.Warn("gameconfig", new("GameSettingsNotFound", @"C:\Users\Name\Documents\My Games\Path of Exile 2\poe2_production_Config.ini"));
                 shownModel.Warn("gamelanguage", new("GameLanguageNotRead", "ru"));
             }
-            var w = new MainWindow(shownModel, Path.Combine(AppContext.BaseDirectory, "poe2pricer.ico"));
+            var w = new MainWindow(shownModel, Path.Combine(AppContext.BaseDirectory, "ExileLens.ico"));
             // POE2PRICER_NOTICE: the notice before the first start (AskWindow).
             if (Environment.GetEnvironmentVariable("POE2PRICER_NOTICE") is { Length: > 0 })
             {
@@ -178,7 +178,7 @@ public static class Program
             return Render(args[1], args[2], args.Skip(3).ToArray(), pipeline, settings, Orb("Divine_Orb"), Orb("Exalted_Orb"), Orb("Chaos_Orb"));
 
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        var iconPath = Path.Combine(AppContext.BaseDirectory, "poe2pricer.ico");
+        var iconPath = Path.Combine(AppContext.BaseDirectory, "ExileLens.ico");
         // The settings as they were last saved, for what asks them at the moment (the overlay's
         // timing, which listings count at the trade site).
         var savedSettings = settings;

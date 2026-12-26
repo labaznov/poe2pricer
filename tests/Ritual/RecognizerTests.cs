@@ -56,6 +56,26 @@ if (args.Length == 0)
         && grades.ToHashSet().SetEquals(["Chaos_Orb", "Greater_Chaos_Orb", "Perfect_Chaos_Orb"]));
     Verify("Four sockets belong to one Greymake", scanned.Where(i => i.Bounds.Intersects(helmetBox)).ToArray()
         is [{ CatalogId: "Greymake", Uncertain: false, Bounds: var fullHelmet }] && fullHelmet == helmetBox);
+    // F3 §3. Only the exposed parts of a socketed sceptre can identify its variant.
+    foreach (string palm in new[] { "Guiding_Palm_of_the_Eye", "Guiding_Palm_of_the_Mind", "Guiding_Palm_of_the_Heart" })
+    {
+        board.SetTo(Scalar.Black);
+        Draw("Idol_of_Maxarius", 2);
+        var slot = FavoursLocator.CellBox(layout, 3, 0, 2, 3);
+        using var art = Cv2.ImRead(Path.Combine("data/catalog", engine.Catalog.Items.Single(i => i.Id == palm).Image));
+        using var region = new Mat(board, slot.Rect());
+        Cv2.Resize(art, region, region.Size(), 0, 0, InterpolationFlags.Area);
+        Cv2.Add(region, new Scalar(39, 0, 0), region);
+        Cv2.Rectangle(region, new Rect(3, 3, slot.Width - 6, slot.Height - 6), new Scalar(32, 132, 180), 2);
+        Cv2.Circle(region, new Point(slot.Width / 2, slot.Height / 2), 25, Scalar.All(86), -1);
+        Cv2.Circle(region, new Point(slot.Width / 2, slot.Height / 2), 20, Scalar.All(8), -1);
+        var detected = engine.Recognize(board, layout, new RarityCorners("data/ui", engine.Catalog)).Items;
+        bool passed = detected.Where(i => i.Bounds.Intersects(slot)).ToArray()
+            is [{ Bounds: var box, CatalogId: var id, Uncertain: false }] && box == slot && id == palm
+            && detected.Any(i => i.Column == 2 && i.CatalogId == "Idol_of_Maxarius" && !i.Uncertain);
+        Console.WriteLine($"{(passed ? "PASS" : "FAIL")} F3 §3 {palm} keeps its neighbour");
+        if (!passed) errors++;
+    }
     return errors;
 }
 
@@ -740,6 +760,32 @@ if (args.Length > 1)
                         Check("R21 §5 The red background of Blackgleam has no badge", currentRoll.Labels.Single(l =>
                             l.Bounds == FavoursLocator.CellBox(purpleGrid, 3, 0, 2, 3)).Defer == DeferState.New);
                     }
+                }
+
+                for (int shot = 27; shot < Math.Min(args.Length, 29); shot++)
+                {
+                    using var palm = Capture(args[shot]);
+                    var location = pipeline.Locator.Locate(palm.Image)!;
+                    var palmSlot = FavoursLocator.CellBox(location, 2, 0, 2, 3);
+                    var palmView = await Fresh(palm, market);
+                    var tags = palmView.Labels.Where(l => l.Bounds.Intersects(palmSlot)).ToArray();
+                    var palmQuote = market.Find("Guiding Palm of the Eye")!;
+                    Console.WriteLine($"F3 palm {shot} expected {palmQuote.Exalted} actual " + string.Join(", ", tags.Select(l => $"{l.Bounds.Width}x{l.Bounds.Height} {l.Text} {l.Defer}")));
+                    Check($"F3 §3 The socket cannot supply a separate price {shot}",
+                        tags is [{ Bounds: var wholePalm, RitualExalted: var palmSum, Defer: DeferState.Deferred }]
+                        && wholePalm == palmSlot && palmSum == palmQuote.Exalted);
+                    foreach (var (dx, dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        var shifted = location with { Bounds = location.Bounds with { X = location.Bounds.X + dx, Y = location.Bounds.Y + dy } };
+                        var bounds = FavoursLocator.CellBox(shifted, 2, 0, 2, 3);
+                        var hits = pipeline.Scan(palm.Image, shifted).Items.Where(i => i.Bounds.Intersects(bounds)).ToArray();
+                        Check($"F3 §3 Palm {shot} stays whole at {dx},{dy}", hits is [{ CatalogId: "Guiding_Palm_of_the_Eye", Uncertain: false, Bounds: var fullPalm }] && fullPalm == bounds);
+                    }
+                    using var without = new GameCapture.Frame(palm.Image.Clone(), palm.ScreenBounds);
+                    Cv2.Rectangle(without.Image, palmSlot.Rect(), Scalar.Black, -1);
+                    var neighbours = palmView with { Labels = palmView.Labels.Where(l => !l.Bounds.Intersects(palmSlot)).ToArray() };
+                    Check($"F3 §3 Other labels still match {shot}", neighbours.Labels.Length > 0
+                        && Same(neighbours, await Fresh(without, market), neighbours.Labels.Length));
                 }
 
                 if (args.Length >= 21)

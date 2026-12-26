@@ -3,37 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>poe2pricer — Guide</title>
+<title>Exile Lens — Guide</title>
 <link rel="icon" href="icon.png">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   body {
     margin: 0; padding: 36px 20px 60px;
-    background: #03141B; color: #E8E6D9;
+    background: #090F19; color: #F3F4EC;
     font-family: "Segoe UI", system-ui, sans-serif;
     font-size: 15px; line-height: 1.55;
   }
   .wrap { max-width: 760px; margin: 0 auto; }
-  h1 { font-size: 24px; font-weight: 600; margin: 0 0 2px; color: #fff; display: flex; align-items: center; gap: 10px; }
-  h1 .icon { width: 30px; height: 30px; border: none; margin: 0; }
-  .meta { color: #8FA9B5; font-size: 13px; margin: 4px 0 14px; }
+  h1 { font: 32px Georgia, serif; font-weight: 600; margin: 0 0 2px; color: #fff; display: flex; align-items: center; gap: 10px; }
+  h1 .icon { width: 48px; height: 48px; border: none; margin: 0; }
+  .meta { color: #A5BBC4; font-size: 13px; margin: 4px 0 14px; }
   h2 { font-size: 17px; font-weight: 600; margin: 36px 0 8px; color: #fff; border-bottom: 1px solid #1E3F50; padding-bottom: 5px; }
-  h3 { font-size: 15px; font-weight: 600; margin: 22px 0 4px; color: #8FA9B5; }
+  h3 { font-size: 15px; font-weight: 600; margin: 22px 0 4px; color: #A5BBC4; }
   /* Paragraphs justified, so that they fill the width; lists, tables and captions stay left. */
   p { text-align: justify; }
   p { margin: 0 0 10px; }
   .tagline, figcaption { text-align: left; }
-  .tagline { color: #8FA9B5; margin: 0 0 6px; font-size: 14px; }
-  a { color: #C7A75A; text-decoration: none; }
+  .tagline { color: #A5BBC4; margin: 0 0 6px; font-size: 14px; }
+  a { color: #62E6CE; text-decoration: none; }
   a:hover { text-decoration: underline; }
-  code, kbd { background: #0A2330; border-radius: 3px; padding: 1px 5px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; color: #E8E6D9; }
+  code, kbd { background: #0A2330; border-radius: 3px; padding: 1px 5px; font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; color: #F3F4EC; }
   figure { margin: 8px 0 18px; }
   figure:not(.lightbox) img { display: block; width: 100%; max-width: 560px; height: auto; border: 1px solid #1E3F50; border-radius: 3px; }
-  figcaption { color: #8FA9B5; font-size: 13px; margin-top: 4px; }
+  figcaption { color: #A5BBC4; font-size: 13px; margin-top: 4px; }
   table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; }
   th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #1E3F50; vertical-align: top; }
-  th { color: #8FA9B5; font-weight: 600; }
+  th { color: #A5BBC4; font-weight: 600; }
   th:first-child, td:first-child { white-space: nowrap; }
   @media (max-width: 480px) {
     table, tr, td, th { display: block; }
@@ -43,13 +43,13 @@
     tr:first-child { display: none; }
   }
   .foot { border-top: 1px solid #1E3F50; padding-top: 12px; margin-top: 40px; }
-  .note { border-left: 2px solid #C7A75A; padding: 6px 12px; background: #071B26; margin: 10px 0 14px; }
+  .note { border-left: 2px solid #62E6CE; padding: 6px 12px; background: #071B26; margin: 10px 0 14px; }
   ul, ol { padding-left: 22px; margin: 0 0 10px; }
   li { margin: 3px 0; }
   .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; }
   .switch { display: flex; gap: 2px; flex-shrink: 0; margin-top: 4px; }
-  .switch button { background: #071B26; color: #8FA9B5; border: 1px solid #1E3F50; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; }
-  .switch button[aria-pressed="true"] { background: #C7A75A; color: #1B2630; border-color: #C7A75A; }
+  .switch button { background: #071B26; color: #A5BBC4; border: 1px solid #1E3F50; padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: #62E6CE; color: #1B2630; border-color: #62E6CE; }
   /* A click on a picture shows it large over the page; a click or Esc closes it. */
   figure:not(.lightbox) img { cursor: zoom-in; }
   .lightbox { position: fixed; inset: 0; background: rgba(2, 12, 18, 0.88); display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility .22s; z-index: 10; cursor: zoom-out; }
@@ -77,12 +77,12 @@
 
 <div class="head">
   <div>
-    <h1><img class="icon" src="icon.png" width="96" height="96" alt="">poe2pricer</h1>
+    <h1><img class="icon" src="icon.png" width="96" height="96" alt="">Exile Lens</h1>
     <p class="tagline en">Market prices from poe.ninja · Favours · Remnants · Island Rumours · Stash tabs · Waystones · Tablets</p>
 <p class="tagline ru">Рыночные цены с poe.ninja · Ритуал · Останки · Слухи об островах · Сундук · Путевые камни · Плитки</p>
     <p class="tagline de">Marktpreise von poe.ninja · Gaben · Relikte · Inselgerüchte · Truhen-Tabs · Waystones · Tablets</p>
     <!-- The version is written here by tools/build_release.py. -->
-    <p class="meta"><span id="version-label">Version</span> <span id="version">1.6.1</span> · saxe78 · <a href="https://github.com/saxe78/poe2pricer">github.com/saxe78/poe2pricer</a> · MIT</p>
+    <p class="meta"><span id="version-label">Version</span> <span id="version">2.0.0</span> · <a href="https://github.com/labaznov/poe2pricer">labaznov</a> · based on <a href="https://github.com/saxe78/poe2pricer">saxe78/poe2pricer</a> · MIT</p>
   </div>
   <div class="switch" role="group" aria-label="Language">
     <button type="button" data-set="en">English</button>
@@ -94,7 +94,7 @@
 
 <h2 id="what"><span class="en">What it does</span>
 <span class="ru">Что делает программа</span><span class="de">Was es tut</span></h2>
-<p class="en">poe2pricer reads the picture of the Path of Exile 2 window and writes prices from poe.ninja
+<p class="en">Exile Lens reads the picture of the Path of Exile 2 window and writes prices from poe.ninja
 next to what it recognises: the <strong>Ritual</strong> window (Favours), the <strong>Expedition
 remnant list</strong> (Runeshape Combinations), the <strong>special stash tabs</strong> and the
 <strong>Island Rumours</strong> panel of the Atlas; and it prices <strong>waystones</strong> and
@@ -104,8 +104,8 @@ it requests: prices from poe.ninja and the item images they refer to from web.po
 ratings from Gnejs PoE Tools and a public Google sheet, waystone and tablet prices from the trade site
 of pathofexile.com (the item's values and mods, nothing else), and once per start the newest release
 from github.com (can be switched off).</p>
-<p class="ru">poe2pricer считывает изображение окна Path of Exile 2 и показывает цены с poe.ninja рядом с распознанными предметами: в окне наград <strong>Ритуала</strong> (Favours), <strong>списке останков Экспедиции</strong> (Runeshape Combinations) и <strong>специальных вкладках сундука</strong>. Рядом с панелью <strong>слухов об островах</strong> на Атласе появляются оценки сообщества. Для <strong>путевых камней</strong> и <strong>плиток</strong> программа запрашивает цену на торговой площадке и показывает её у подсказки предмета. Программа не нажимает клавиши и не щёлкает мышью: она считывает изображение игры и рисует поверх него. По сети запрашиваются цены с poe.ninja, изображения предметов с web.poecdn.com, оценки слухов с Gnejs PoE Tools и из открытой Google Таблицы, а также цены путевых камней и плиток с pathofexile.com (передаются значения и модификаторы предмета). При запуске также проверяется последняя версия на github.com; эту проверку можно отключить.</p>
-<p class="de">poe2pricer liest das Bild des Fensters von Path of Exile 2 und schreibt Preise von poe.ninja
+<p class="ru">Exile Lens считывает изображение окна Path of Exile 2 и показывает цены с poe.ninja рядом с распознанными предметами: в окне наград <strong>Ритуала</strong> (Favours), <strong>списке останков Экспедиции</strong> (Runeshape Combinations) и <strong>специальных вкладках сундука</strong>. Рядом с панелью <strong>слухов об островах</strong> на Атласе появляются оценки сообщества. Для <strong>путевых камней</strong> и <strong>плиток</strong> программа запрашивает цену на торговой площадке и показывает её у подсказки предмета. Программа не нажимает клавиши и не щёлкает мышью: она считывает изображение игры и рисует поверх него. По сети запрашиваются цены с poe.ninja, изображения предметов с web.poecdn.com, оценки слухов с Gnejs PoE Tools и из открытой Google Таблицы, а также цены путевых камней и плиток с pathofexile.com (передаются значения и модификаторы предмета). При запуске также проверяется последняя версия на github.com; эту проверку можно отключить.</p>
+<p class="de">Exile Lens liest das Bild des Fensters von Path of Exile 2 und schreibt Preise von poe.ninja
 neben das, was es erkennt: das <strong>Ritual</strong>-Fenster (Gaben), die <strong>Relikt-Liste der
 Expedition</strong> (Runenformen-Kombinationen), die <strong>besonderen Truhen-Tabs</strong> und das
 <strong>Inselgerüchte</strong>-Fenster des Atlas; und es bepreist <strong>Waystones</strong> und
@@ -120,10 +120,7 @@ einmal je Start die neueste Veröffentlichung von github.com (abschaltbar).</p>
 <h2 id="start"><span class="en">Getting started</span>
 <span class="ru">Первый запуск</span><span class="de">Erste Schritte</span></h2>
 <ol class="en">
-  <li>Run <code>poe2pricer-app-win-Setup.exe</code> (installs for your user account, installs updates on a click),
-      or unpack the zip anywhere and start <code>poe2pricer.exe</code>. The installed folder holds the
-      program in <code>current</code>, which every update replaces, and a starter
-      <code>poe2pricer.exe</code> beside it that always starts the current version.</li>
+  <li>Extract the ZIP into a new folder, close other copies and run <code>ExileLens.exe</code>.</li>
   <li>The first start begins with a notice: what the program does and does not do, and that GGG
       approves no third-party tool; "Run" goes on, "Quit" ends it (see
       <a href="#thirdparty">Third-party tools and GGG</a>). Then the program checks whether Windows has
@@ -137,12 +134,9 @@ einmal je Start die neueste Veröffentlichung von github.com (abschaltbar).</p>
       soon as one of the windows opens. Press <kbd>Alt</kbd>+<kbd>F</kbd> to show or hide them by
       hand.</li>
 </ol>
-<ol class="ru"><li>Запустите <code>poe2pricer-app-win-Setup.exe</code>: он устанавливает программу для текущего пользователя и позволяет устанавливать обновления по нажатию. Либо распакуйте ZIP-архив в любую папку и запустите <code>poe2pricer.exe</code>. Установленная программа находится в папке <code>current</code>, которую заменяет каждое обновление. Рядом расположен файл запуска <code>poe2pricer.exe</code>, всегда открывающий текущую версию.</li><li>Первый запуск начинается с уведомления о том, что программа делает и чего не делает, и о том, что GGG не одобряет сторонние программы. Кнопка <strong>«Запустить»</strong> продолжает запуск, <strong>«Выйти»</strong> закрывает программу (см. <a href="#thirdparty">«Сторонние программы и GGG»</a>). Затем проверяется наличие <strong>распознавания английского текста Windows (США)</strong>. Если компонент отсутствует, программа предложит его установить: Windows запросит права администратора, скачает и установит языковой компонент. Это занимает от 3 до 10 минут. Если для обновления Windows требуется перезагрузка, сначала перезагрузите компьютер через Параметры → Центр обновления Windows → Перезагрузить сейчас.</li><li>При первом запуске открывается окно настроек. При последующих программа запускается в области уведомлений (трее); нажмите на её значок, чтобы открыть окно.</li><li>В правом верхнем углу окна программы выберите <strong>RU</strong>. Запустите игру. При включённом автосканировании (по умолчанию) цены появляются автоматически при открытии поддерживаемых окон. Сочетание <kbd>Alt</kbd>+<kbd>F</kbd> показывает или скрывает их вручную.</li></ol>
+<ol class="ru"><li>Закройте предыдущую версию, распакуйте ZIP в новую папку и запустите <code>ExileLens.exe</code>.</li><li>Первый запуск начинается с уведомления о том, что программа делает и чего не делает, и о том, что GGG не одобряет сторонние программы. Кнопка <strong>«Запустить»</strong> продолжает запуск, <strong>«Выйти»</strong> закрывает программу (см. <a href="#thirdparty">«Сторонние программы и GGG»</a>). Затем проверяется наличие <strong>распознавания английского текста Windows (США)</strong>. Если компонент отсутствует, программа предложит его установить: Windows запросит права администратора, скачает и установит языковой компонент. Это занимает от 3 до 10 минут. Если для обновления Windows требуется перезагрузка, сначала перезагрузите компьютер через Параметры → Центр обновления Windows → Перезагрузить сейчас.</li><li>При первом запуске открывается окно настроек. При последующих программа запускается в области уведомлений (трее); нажмите на её значок, чтобы открыть окно.</li><li>В правом верхнем углу окна программы выберите <strong>RU</strong>. Запустите игру. При включённом автосканировании (по умолчанию) цены появляются автоматически при открытии поддерживаемых окон. Сочетание <kbd>Alt</kbd>+<kbd>F</kbd> показывает или скрывает их вручную.</li></ol>
 <ol class="de">
-  <li><code>poe2pricer-app-win-Setup.exe</code> ausführen (installiert für dein Benutzerkonto, installiert
-      Updates per Klick), oder das Zip irgendwohin entpacken und <code>poe2pricer.exe</code> starten. Im
-      installierten Ordner liegt das Programm in <code>current</code>, das jedes Update ersetzt, und daneben ein
-      Starter <code>poe2pricer.exe</code>, der immer die aktuelle Fassung startet.</li>
+  <li>Entpacke die ZIP-Datei in einen neuen Ordner, beende ältere Versionen und starte <code>ExileLens.exe</code>.</li>
   <li>Der erste Start beginnt mit einem Hinweis: was das Programm tut und nicht tut, und dass GGG
       kein Drittprogramm freigibt; „Starten“ geht weiter, „Beenden“ beendet es (siehe
       <a href="#thirdparty">Drittprogramme und GGG</a>). Dann prüft das Programm, ob Windows seine
@@ -291,7 +285,7 @@ als gesetzt zeigt, wird ihre Zeile blass und bekommt einen grünen Haken, und da
 eine neue Zeile; der Zähler wird bei den Fensterhöhen 1080, 1440 und 2160 gelesen, ein Logbuch ist eine
 Expedition. Den Map-Wechsel liest das Programm aus den Gebietszeilen der logs\Client.txt des
 Spiels; sonst nichts aus dieser Datei.</p>
-<figure><img src="window-runes.png" width="780" height="776" alt="The Runes tab: each rune with its effect and the class it is given." data-alt-en="The Runes tab: each rune with its effect and the class it is given." data-alt-ru="Вкладка «Руны»: каждая руна с её эффектом и классом." data-src-en="window-runes.png" data-src-ru="window-runes-ru.png"><figcaption class="en">The Runes tab: picture, name and effect of every rune, and its class.</figcaption>
+<figure><img src="window-runes.png" width="846" height="790" alt="The Runes tab: each rune with its effect and the class it is given." data-alt-en="The Runes tab: each rune with its effect and the class it is given." data-alt-ru="Вкладка «Руны»: каждая руна с её эффектом и классом." data-src-en="window-runes.png" data-src-ru="window-runes-ru.png"><figcaption class="en">The Runes tab: picture, name and effect of every rune, and its class.</figcaption>
 <figcaption class="ru">Вкладка «Руны»: изображение, название и эффект каждой руны и её класс.</figcaption><figcaption class="de">Der Reiter Runen: Bild, Name und Wirkung jeder Rune und ihre Klasse.</figcaption></figure>
 <figure><img src="remnant-runes.png" width="740" height="840" alt="Remnant list: a coloured dot under the highlighted rune of each row, a ✗ badge where the chain carries that rune already, the price at the right." data-alt-en="Remnant list: a coloured dot under the highlighted rune of each row, a ✗ badge where the chain carries that rune already, the price at the right." data-alt-ru="Список останков: цветная точка под выделенной руной каждой строки, значок ✗ там, где цепь уже несёт эту руну, цена справа."><figcaption class="en">Remnant list: a coloured dot under the highlighted rune of each row, a ✗ badge where the chain carries that rune already, the price at the right.</figcaption><figcaption class="ru">Список останков: цветная точка под выделенной руной каждой строки, значок ✗ там, где цепь уже несёт эту руну, цена справа.</figcaption><figcaption class="de">Relikt-Liste: ein farbiger Punkt unter der hervorgehobenen Rune jeder Zeile, ein ✗ dort, wo die Kette die Rune schon trägt, der Preis rechts.</figcaption></figure>
 <figure><img src="rune-chain.png" width="640" height="140" alt="The rune chain at the top of the screen: three tiles framed red, gold and green (thin: provisional); the mouse on the gold one shows its name and effect." data-alt-en="The rune chain at the top of the screen: three tiles framed red, gold and green (thin: provisional); the mouse on the gold one shows its name and effect." data-alt-ru="Цепь рун вверху экрана: три плитки в красной, золотой и зелёной рамке (тонкая — предположительное звено); мышь на золотой показывает её название и эффект."><figcaption class="en">The rune chain at the top of the screen: three tiles framed red, gold and green (thin: provisional); the mouse on the gold one shows its name and effect.</figcaption><figcaption class="ru">Цепь рун вверху экрана: три плитки в красной, золотой и зелёной рамке (тонкая — предположительное звено); мышь на золотой показывает её название и эффект.</figcaption><figcaption class="de">Die Runenkette oben am Bildschirm: drei Kacheln rot, gold und grün gerahmt (dünn: vorläufig); die Maus auf der goldenen zeigt Name und Wirkung.</figcaption></figure>
@@ -315,8 +309,7 @@ words in which the <strong>live price</strong> at a waystone's tooltip is asked.
 Profil sagt, was ein Waystone haben muss. Daraus entstehen drei Dinge: ein <strong>Suchtext</strong>
 für die Stash-Suche des Spiels, der <strong>Preis</strong> des Profils auf der Trade-Seite, und die
 Worte, in denen der <strong>Live-Preis</strong> am Tooltip eines Waystones gefragt wird.</p>
-<figure><img src="window-waystones.png" width="780" height="775" alt="The Waystones tab: profile with tolerance, properties, one mod group, the search text." data-alt-en="The Waystones tab: profile with tolerance, properties, one mod group, the search text." data-alt-ru="Русская вкладка «Путевые камни»: профиль, свойства, группа из двух модификаторов и строка поиска." data-src-en="window-waystones.png" data-src-ru="window-waystones-ru.png"><figcaption class="en">The Waystones tab with a profile: properties, one "and" group with two mods, the search text built from it.</figcaption>
-<figcaption class="ru">Вкладка «Путевые камни»: пример профиля с характеристиками, группой «и» из двух модификаторов и сформированной строкой поиска. Названия модификаторов остаются на языке клиента игры.</figcaption><figcaption class="de">Der Tab Waystones mit einem Profil: Item-Eigenschaften, eine „und“-Gruppe mit zwei Mods, der daraus gebaute Suchtext.</figcaption></figure>
+<figure><img src="window-waystones.png" width="846" height="790" alt="Exile Lens · Waystones" data-alt-en="Exile Lens · Waystones" data-alt-ru="Exile Lens · Путевые камни" data-src-en="window-waystones.png" data-src-ru="window-waystones-ru.png"><figcaption class="en">Waystones · Default profile</figcaption><figcaption class="ru">Путевые камни · Исходный профиль</figcaption><figcaption class="de">Wegsteine · Standardprofil</figcaption></figure>
 
 <h3><span class="en">Profiles</span>
 <span class="ru">Профили</span><span class="de">Profile</span></h3>
@@ -533,8 +526,7 @@ profile; ✕ clears its fields, and tablets of that kind are then asked for exac
 (Breach, Expedition, Delirium, Ritual, Irradiated, Overseer, Abyss, Temple), und die Felder darunter
 gehören zu ihr. Eine Art mit Profil ist in der Liste mit „●“ markiert. ✓ speichert das Profil der Art;
 ✕ leert ihre Felder, und Tablets dieser Art werden dann exakt gefragt, wie sie sind.</p>
-<figure><img src="window-tablets.png" width="780" height="775" alt="The Tablets tab: Overseer Tablet profile with uses left and an or group of two mods." data-alt-en="The Tablets tab: Overseer Tablet profile with uses left and an or group of two mods." data-alt-ru="Русская вкладка «Плитки»: профиль Overseer Tablet с применениями и группой «или»." data-src-en="window-tablets.png" data-src-ru="window-tablets-ru.png"><figcaption class="en">The Tablets tab: an Overseer Tablet profile with uses left and an "or" group.</figcaption>
-<figcaption class="ru">Вкладка «Плитки»: профиль Overseer Tablet с оставшимися применениями и группой «или». Типы плиток и модификаторы показаны на языке клиента игры.</figcaption><figcaption class="de">Der Tab Tablets: ein Profil für das Overseer Tablet mit Nutzungen und einer „oder“-Gruppe.</figcaption></figure>
+<figure><img src="window-tablets.png" width="846" height="790" alt="Exile Lens · Tablets" data-alt-en="Exile Lens · Tablets" data-alt-ru="Exile Lens · Плитки" data-src-en="window-tablets.png" data-src-ru="window-tablets-ru.png"><figcaption class="en">Tablets · Default profile</figcaption><figcaption class="ru">Плитки · Исходный профиль</figcaption><figcaption class="de">Tafeln · Standardprofil</figcaption></figure>
 <ul class="en">
   <li><strong>Uses left</strong> (under Properties): a tablet starts with 10 uses and loses one per map;
   the profile asks for at least this many.</li>
@@ -567,12 +559,12 @@ gehören zu ihr. Eine Art mit Profil ist in der Liste mit „●“ markiert. �
 <h2 id="rumours"><span class="en">Island Rumours</span>
 <span class="ru">Слухи об островах</span><span class="de">Inselgerüchte</span></h2>
 <p class="en">On the Atlas, the Island Rumours panel of an uncharted island lists the rumours of the island.
-poe2pricer shows a table beside the panel as soon as it has come to rest: for each rumour its
+Exile Lens shows a table beside the panel as soon as it has come to rest: for each rumour its
 island, its mods, the community tier (S+ to F) and a note. The ratings and notes come from Gnejs
 PoE Tools (tiers and notes by Jestra1220) and are loaded at run time; the settings window shows
 the source and when it was updated.</p>
-<p class="ru">Панель Island Rumours на Атласе показывает слухи о неисследованном острове. Когда панель перестаёт двигаться, poe2pricer выводит рядом таблицу: остров, модификаторы, ранг сообщества (от S+ до F) и заметку для каждого слуха. Ранги и заметки поступают с Gnejs PoE Tools (автор оценок и заметок — Jestra1220) во время работы программы. Источник и время обновления видны в настройках. Эти данные сообщества сохраняют исходный язык.</p>
-<p class="de">Im Atlas listet das Inselgerüchte-Fenster einer unerforschten Insel ihre Gerüchte. poe2pricer
+<p class="ru">Панель Island Rumours на Атласе показывает слухи о неисследованном острове. Когда панель перестаёт двигаться, Exile Lens выводит рядом таблицу: остров, модификаторы, ранг сообщества (от S+ до F) и заметку для каждого слуха. Ранги и заметки поступают с Gnejs PoE Tools (автор оценок и заметок — Jestra1220) во время работы программы. Источник и время обновления видны в настройках. Эти данные сообщества сохраняют исходный язык.</p>
+<p class="de">Im Atlas listet das Inselgerüchte-Fenster einer unerforschten Insel ihre Gerüchte. Exile Lens
 zeigt neben dem Fenster eine Tabelle, sobald es zur Ruhe gekommen ist: je Gerücht die Insel, die
 Mods, die Community-Wertung (S+ bis F) und eine Notiz. Wertungen und Notizen kommen von Gnejs PoE
 Tools (Wertungen und Notizen von Jestra1220) und werden zur Laufzeit geladen; das
@@ -580,7 +572,7 @@ Einstellungsfenster zeigt Quelle und Stand.</p>
 <figure><img src="rumours.png" width="900" height="429" alt="Island Rumours: the card beside the panel after two rolls." data-alt-en="Island Rumours: the card beside the panel after two rolls." data-alt-ru="Слухи об островах: ранг экспедиции и таблица слухов после двух обновлений."><figcaption class="en">Island Rumours: the card beside the panel after two rolls — expedition tier, the rumours with their tiers, a new one marked, a rotated one under the line.</figcaption>
 <figcaption class="ru">Слухи об островах после двух обновлений: ранг экспедиции, ранги слухов, отметка нового слуха и ранее увиденный слух под чертой.</figcaption><figcaption class="de">Inselgerüchte: die Karte neben dem Fenster nach zwei Würfen — Expeditionstier, die Gerüchte mit ihren Stufen, ein neues markiert, ein ausrotiertes unter dem Strich.</figcaption></figure>
 <p class="en">The panel shows three rumours at a time; moving an item in the inventory rolls them anew, and
-the panel closes and opens again. poe2pricer recognises the island by the sea chart around its
+the panel closes and opens again. Exile Lens recognises the island by the sea chart around its
 ship marker and collects the rumours over the rolls (opening the panel again without moving
 anything shows the same three and counts as no roll): under the table stands the
 <strong>expedition tier</strong> of the island with the number of rumours seen and of rolls,
@@ -594,9 +586,9 @@ zooming the Atlas between two openings, or switching between keyboard and contro
 little of the chart in common — the Atlas is drawn in perspective, a moved map shows the same island
 distorted differently — and the program starts a new collection for the same island; opening the
 panel without moving the Atlas is always recognised.</p>
-<p class="ru">Панель показывает по три слуха. Перемещение предмета в инвентаре обновляет их: панель закрывается и открывается снова. poe2pricer узнаёт остров по морской карте вокруг значка корабля и собирает слухи между обновлениями. Если просто переоткрыть панель без перемещения предмета, останутся те же три слуха — это не считается обновлением. Под таблицей показывается <strong>ранг экспедиции</strong>, количество увиденных слухов и обновлений. Ниже перечисляются ранее увиденные слухи, которых сейчас нет на панели; впервые увиденный на этом острове слух отмечается как <em>новое</em>. Ранг экспедиции рассчитывается по среднему весу всех увиденных слухов, с приоритетом ваших оценок; показывается высший ранг, порога которого достигает средний вес. Меньше трёх слухов на панели означает <em>собрано всё</em>; при трёх программа напоминает переместить предмет для продолжения. Сбор действует до завершения программы; интересный остров лучше отметить в игре. Перемещение или масштабирование Атласа, а также смена клавиатуры на контроллер могут изменить вид карты настолько, что программа начнёт новый сбор для того же острова. Если Атлас не двигать, повторное открытие панели распознаётся.</p>
+<p class="ru">Панель показывает по три слуха. Перемещение предмета в инвентаре обновляет их: панель закрывается и открывается снова. Exile Lens узнаёт остров по морской карте вокруг значка корабля и собирает слухи между обновлениями. Если просто переоткрыть панель без перемещения предмета, останутся те же три слуха — это не считается обновлением. Под таблицей показывается <strong>ранг экспедиции</strong>, количество увиденных слухов и обновлений. Ниже перечисляются ранее увиденные слухи, которых сейчас нет на панели; впервые увиденный на этом острове слух отмечается как <em>новое</em>. Ранг экспедиции рассчитывается по среднему весу всех увиденных слухов, с приоритетом ваших оценок; показывается высший ранг, порога которого достигает средний вес. Меньше трёх слухов на панели означает <em>собрано всё</em>; при трёх программа напоминает переместить предмет для продолжения. Сбор действует до завершения программы; интересный остров лучше отметить в игре. Перемещение или масштабирование Атласа, а также смена клавиатуры на контроллер могут изменить вид карты настолько, что программа начнёт новый сбор для того же острова. Если Атлас не двигать, повторное открытие панели распознаётся.</p>
 <p class="de">Das Fenster zeigt drei Gerüchte auf einmal; wer einen Gegenstand im Inventar verschiebt, würfelt
-sie neu, das Fenster schließt und öffnet sich wieder. poe2pricer erkennt die Insel an der Seekarte um
+sie neu, das Fenster schließt und öffnet sich wieder. Exile Lens erkennt die Insel an der Seekarte um
 ihr Schiffssymbol und sammelt die Gerüchte über die Würfe hinweg (wer das Fenster nur schließt und
 wieder öffnet, ohne etwas zu verschieben, sieht dieselben drei; das zählt nicht als Wurf): unter der
 Tabelle steht das <strong>Expeditionstier</strong> der Insel mit der Zahl der gesehenen Gerüchte und der Würfe,
@@ -625,7 +617,7 @@ Stufen für das Expeditionstier (anfangs S+ 6 … F 1). Alles gilt nach <strong>
 
 <h2 id="settings"><span class="en">Settings</span>
 <span class="ru">Настройки</span><span class="de">Einstellungen</span></h2>
-<figure><img src="window-settings.png" width="780" height="775" alt="The Settings tab of the program window." data-alt-en="The Settings tab of the program window." data-alt-ru="Вкладка «Настройки» на русском языке." data-src-en="window-settings.png" data-src-ru="window-settings-ru.png"><figcaption class="en">The Settings tab.</figcaption>
+<figure><img src="window-settings.png" width="846" height="790" alt="The Settings tab of the program window." data-alt-en="The Settings tab of the program window." data-alt-ru="Вкладка «Настройки» на русском языке." data-src-en="window-settings.png" data-src-ru="window-settings-ru.png"><figcaption class="en">The Settings tab.</figcaption>
 <figcaption class="ru">Вкладка «Настройки» с русским интерфейсом.</figcaption><figcaption class="de">Der Tab Einstellungen.</figcaption></figure>
 <table class="en">
   <tr><th>Setting</th><th>What it does</th></tr>
@@ -639,8 +631,8 @@ Stufen für das Expeditionstier (anfangs S+ 6 … F 1). Alles gilt nach <strong>
   <tr><td>Extended diagnostics</td><td>Off by default. On, the program also keeps pictures of moments it decided on its own (today: a reroll it detected in the Ritual window, and a first reading of the Ritual window that a later one corrected), a few of each kind, in the diagnostics folder — for a bug report. Off, only the diagnostics key writes there. Nothing is sent anywhere either way.</td></tr>
   <tr><td>Auto-scan</td><td>Which windows show prices by themselves while they are open: Ritual, Expedition (Rumours), Expedition (Remnant: prices and runes), stash (also the waystone and tablet tooltips). The hotkey always shows all of them.</td></tr>
   <tr><td>Scan intervals</td><td>How often the program looks at the game while no window is shown and while one is. If the game stutters, raise both.</td></tr>
-  <tr><td>Start with Windows</td><td>Starts poe2pricer in the tray when you sign in. Applied or removed on save.</td></tr>
-  <tr><td>Check for updates</td><td>Asks github.com once at every start whether a newer version is out. Installed with the setup: the message names it; a click downloads and installs it and starts poe2pricer again, nothing happens without the click. Unpacked from a zip: the message leads to the download page.</td></tr>
+  <tr><td>Start with Windows</td><td>Starts Exile Lens in the tray when you sign in. Applied or removed on save.</td></tr>
+  <tr><td>Check for updates</td><td>On startup, checks this fork for a newer version. Click the notification to open the release page and download the ZIP.</td></tr>
   <tr><td>Game settings file</td><td>The game's options file (poe2_production_Config.ini). The program reads the Popup Size, the UI Text Size and the game language from it; normally it finds the file by itself.</td></tr>
   <tr><td>Program language</td><td>English, German or Russian for the settings window and the messages (independent of the game language).</td></tr>
 </table>
@@ -656,8 +648,8 @@ Stufen für das Expeditionstier (anfangs S+ 6 … F 1). Alles gilt nach <strong>
   <tr><td>Расширенная диагностика</td><td>По умолчанию выключена. При включении дополнительно сохраняется по несколько снимков автоматического распознавания каждого типа — например, обновления Ритуала или исправления первоначального чтения окна. Если выключена, снимки сохраняются только по клавише диагностики. Никуда не отправляются автоматически.</td></tr>
   <tr><td>Автосканирование</td><td>Окна, в которых цены появляются автоматически: Ритуал, Экспедиция (слухи и останки), сундук (включая подсказки путевых камней и плиток). Горячая клавиша действует для всех поддерживаемых окон.</td></tr>
   <tr><td>Интервалы</td><td>Частота поиска нужного окна и проверки уже открытого. Если игра подтормаживает, увеличьте оба интервала.</td></tr>
-  <tr><td>Запускать с Windows</td><td>Запускает poe2pricer в трее при входе в Windows. Изменение применяется при сохранении.</td></tr>
-  <tr><td>Проверять обновления</td><td>Один раз при запуске проверяет новую версию на github.com. Для установленной программы нажатие на уведомление скачивает и устанавливает обновление с перезапуском. Без нажатия обновление не устанавливается. Для ZIP-версии открывается страница загрузки.</td></tr>
+  <tr><td>Запускать с Windows</td><td>Запускает Exile Lens в трее при входе в Windows. Изменение применяется при сохранении.</td></tr>
+  <tr><td>Проверять обновления</td><td>При запуске проверяет наличие новой версии Exile Lens. Нажмите на уведомление, чтобы открыть страницу выпуска и скачать ZIP.</td></tr>
   <tr><td>Файл настроек игры</td><td>Файл poe2_production_Config.ini. Из него читаются размер всплывающих окон (Popup Size), размер текста интерфейса (UI Text Size) и язык игры. Обычно программа находит его сама.</td></tr>
   <tr><td>Язык программы</td><td>Английский, немецкий или русский для окна программы, сообщений и справки. Язык распознавания игры выбирается отдельно из настроек самого клиента; русский интерфейс не добавляет распознавание русского клиента.</td></tr>
 </table>
@@ -673,8 +665,8 @@ Stufen für das Expeditionstier (anfangs S+ 6 … F 1). Alles gilt nach <strong>
   <tr><td>Erweiterte Diagnose</td><td>Aus als Vorgabe. Eingeschaltet hebt das Programm zusätzlich Bilder von Momenten auf, in denen es selbst entschieden hat (heute: ein erkannter Wurf im Ritual-Fenster, und eine erste Lesung des Ritual-Fensters, die eine spätere berichtigt hat), wenige je Art, im Diagnoseordner — für eine Fehlermeldung. Aus: nur die Diagnose-Taste schreibt dort. Gesendet wird so oder so nichts.</td></tr>
   <tr><td>Auto-Scan</td><td>Welche Fenster von selbst Preise zeigen, solange sie offen sind: Ritual, Expedition (Gerüchte und Relikte), Truhe (auch die Tooltips von Waystones und Tablets). Die Taste zeigt immer alle.</td></tr>
   <tr><td>Scan-Intervalle</td><td>Wie oft das Programm auf das Spiel sieht, während kein Fenster gezeigt wird und während eines gezeigt wird. Ruckelt das Spiel, beide erhöhen.</td></tr>
-  <tr><td>Mit Windows starten</td><td>Startet poe2pricer beim Anmelden im Tray. Wird beim Speichern gesetzt oder entfernt.</td></tr>
-  <tr><td>Nach Updates suchen</td><td>Fragt bei jedem Start einmal bei github.com an, ob eine neuere Version da ist. Mit dem Setup installiert: die Meldung nennt sie; ein Klick lädt sie herunter, installiert sie und startet poe2pricer neu, ohne Klick geschieht nichts. Aus dem Zip entpackt: die Meldung führt zur Download-Seite.</td></tr>
+  <tr><td>Mit Windows starten</td><td>Startet Exile Lens beim Anmelden im Tray. Wird beim Speichern gesetzt oder entfernt.</td></tr>
+  <tr><td>Nach Updates suchen</td><td>Prüft beim Start, ob eine neue Version verfügbar ist. Klicke auf die Meldung, um die Downloadseite zu öffnen.</td></tr>
   <tr><td>Datei der Spieleinstellungen</td><td>Die Optionsdatei des Spiels (poe2_production_Config.ini). Das Programm liest daraus Popup Size, UI Text Size und Spielsprache; normalerweise findet es die Datei selbst.</td></tr>
   <tr><td>Sprache des Programms</td><td>Englisch, Deutsch oder Russisch für Einstellungsfenster und Meldungen (unabhängig von der Spielsprache).</td></tr>
 </table>
@@ -726,13 +718,13 @@ Vordergrund ist.</p>
       recording. On Windows 10, or with the switch off, the labels are hidden from captures, which
       the NVIDIA app treats like protected video: switch off its desktop capture (Alt+Z → settings →
       Video capture) to record the game alone.</li>
-  <li><strong>"poe2pricer needs the English text recognition of Windows."</strong> Let the
+  <li><strong>"Exile Lens needs the English text recognition of Windows."</strong> Let the
       program install it, or install it yourself: Windows Settings → Time &amp; language →
       Language &amp; region → Add a language → English (United States), with the optional feature
       "Text recognition" ticked. If Windows then asks for a restart, restart it through
       Settings → Windows Update → Restart now.</li>
-  <li><strong>The settings window is gone.</strong> It is in the tray: click the poe2pricer icon
-      in the notification area, or start <code>poe2pricer.exe</code> again, which brings the
+  <li><strong>The settings window is gone.</strong> It is in the tray: click the Exile Lens icon
+      in the notification area, or start <code>ExileLens.exe</code> again, which brings the
       running one's window to the front.</li>
   <li><strong>No price with Ctrl held.</strong> The game's compare view (tooltips side by side) draws
       them at about 85 % size, which the program does not recognise. Release Ctrl first.</li>
@@ -749,7 +741,7 @@ Vordergrund ist.</p>
   <li><strong>Цены появляются с задержкой или игра подтормаживает.</strong> Увеличьте оба интервала в разделе «Настройки → Автосканирование» либо отключите ненужные типы окон. Сочетание <kbd>Alt</kbd>+<kbd>F</kbd> работает и при выключенном автосканировании. Одна проверка занимает около 2 мс при включённом захвате окна игры и около 8 мс при выключенном.</li>
   <li><strong>В записи нет цен или NVIDIA app не записывает рабочий стол.</strong> При включённом захвате окна игры (Windows 11) цены видны в записях. В Windows 10 или при выключенном захвате окна цены скрываются из снимков экрана; NVIDIA app воспринимает это как защищённое видео. Чтобы записывать только игру, отключите захват рабочего стола: Alt+Z → настройки → Video capture.</li>
   <li><strong>Программа требует распознавание английского текста Windows.</strong> Разрешите программе установить компонент или установите его вручную: Параметры Windows → Время и язык → Язык и регион → Добавить язык → English (United States), выбрав компонент распознавания текста (Text recognition). Если потребуется перезагрузка, выполните её через Параметры → Центр обновления Windows → Перезагрузить сейчас.</li>
-  <li><strong>Окно настроек пропало.</strong> Оно свёрнуто в трей. Нажмите значок poe2pricer в области уведомлений или снова запустите <code>poe2pricer.exe</code>: уже работающая программа покажет своё окно.</li>
+  <li><strong>Окно настроек пропало.</strong> Оно свёрнуто в трей. Нажмите значок Exile Lens в области уведомлений или снова запустите <code>ExileLens.exe</code>: уже работающая программа покажет своё окно.</li>
   <li><strong>При зажатом Ctrl нет цены.</strong> В режиме сравнения игра рисует соседние подсказки примерно в масштабе 85 %, который программа не распознаёт. Сначала отпустите Ctrl.</li>
   <li><strong>У путевого камня или плитки показано «–».</strong> На торговой площадке нет подходящих предложений. Для путевого камня без подходящего профиля точный запрос по всем его свойствам редко находит результат. Профиль позволяет запрашивать только указанные в нём условия.</li>
   <li><strong>Windows SmartScreen или антивирус показывает предупреждение.</strong> Программа не подписана. Исходный код открыт; для установки распознавания текста запускается штатный <code>dism.exe</code> Windows, без скриптов.</li>
@@ -775,13 +767,13 @@ Vordergrund ist.</p>
       Unter Windows 10 oder mit dem Schalter aus sind sie aus Aufnahmen ausgeblendet, was die NVIDIA-App
       wie geschützte Videos behandelt: dort die Desktop-Aufnahme abschalten (Alt+Z → Einstellungen →
       Videoaufnahme), dann nimmt sie nur das Spiel auf.</li>
-  <li><strong>„poe2pricer braucht die englische Texterkennung von Windows.“</strong> Das Programm
+  <li><strong>„Exile Lens braucht die englische Texterkennung von Windows.“</strong> Das Programm
       installieren lassen, oder selbst: Windows-Einstellungen → Zeit und Sprache → Sprache und
       Region → Sprache hinzufügen → Englisch (Vereinigte Staaten), mit der optionalen Funktion
       „Texterkennung“. Fragt Windows danach nach einem Neustart: über Einstellungen → Windows
       Update → Jetzt neu starten.</li>
-  <li><strong>Das Einstellungsfenster ist weg.</strong> Es ist im Tray: auf das poe2pricer-Symbol im
-      Infobereich klicken, oder <code>poe2pricer.exe</code> erneut starten, das holt das Fenster des
+  <li><strong>Das Einstellungsfenster ist weg.</strong> Es ist im Tray: auf das Exile Lens-Symbol im
+      Infobereich klicken, oder <code>ExileLens.exe</code> erneut starten, das holt das Fenster des
       laufenden Programms nach vorn.</li>
   <li><strong>Kein Preis bei gedrückter Strg-Taste.</strong> Die Vergleichsansicht des Spiels (Tooltips
       nebeneinander) zeichnet sie auf etwa 85 % verkleinert, das erkennt das Programm nicht. Strg vorher
@@ -796,10 +788,10 @@ Vordergrund ist.</p>
 
 <h2 id="thirdparty"><span class="en">Third-party tools and GGG</span>
 <span class="ru">Сторонние программы и GGG</span><span class="de">Drittprogramme und GGG</span></h2>
-<p class="en">poe2pricer is a third-party tool, and Grinding Gear Games approves none. What they have said about
+<p class="en">Exile Lens is a third-party tool, and Grinding Gear Games approves none. What they have said about
 such tools, in their words:</p>
-<p class="ru">poe2pricer — сторонняя программа, а Grinding Gear Games не одобряет никакие сторонние программы. Вот что представители GGG сообщали о таких инструментах:</p>
-<p class="de">poe2pricer ist ein Drittprogramm, und Grinding Gear Games gibt keines frei. Was sie zu solchen
+<p class="ru">Exile Lens — сторонняя программа, а Grinding Gear Games не одобряет никакие сторонние программы. Вот что представители GGG сообщали о таких инструментах:</p>
+<p class="de">Exile Lens ist ein Drittprogramm, und Grinding Gear Games gibt keines frei. Was sie zu solchen
 Programmen gesagt haben, in ihren Worten (englisch, weil eine Übersetzung kein Zitat mehr wäre):</p>
 <ul class="en">
   <li>The policy, relayed by Bex_GGG in 2020: "You may not run programs that interact with the Path of Exile
@@ -834,9 +826,9 @@ Programmen gesagt haben, in ihren Worten (englisch, weil eine Übersetzung kein 
   Klausel 7, verbieten das Verändern des Clients oder seiner Daten, "automated software or bots" in Bezug auf
   die Dienste und die Verbindung zu den Servern über etwas anderes als den Spiel-Client.</li>
 </ul>
-<p class="en">Where poe2pricer stands to that, so you can judge for yourself:</p>
-<p class="ru">Как работает poe2pricer в контексте этих правил — чтобы вы могли оценить это самостоятельно:</p>
-<p class="de">Wo poe2pricer dazu steht, damit du selbst urteilen kannst:</p>
+<p class="en">Where Exile Lens stands to that, so you can judge for yourself:</p>
+<p class="ru">Как работает Exile Lens в контексте этих правил — чтобы вы могли оценить это самостоятельно:</p>
+<p class="de">Wo Exile Lens dazu steht, damit du selbst urteilen kannst:</p>
 <ul class="en">
   <li>It sends no input to the game: no key, no click, nothing on a timer. The "one action per key press" rule is
   about inputs, and this tool makes none, whether a scan runs by itself or on <kbd>Alt</kbd>+<kbd>F</kbd>.</li>
@@ -850,7 +842,7 @@ Programmen gesagt haben, in ihren Worten (englisch, weil eine Übersetzung kein 
   normally visible" part, and it applies to all of them alike.</li>
 </ul>
 <ul class="ru">
-  <li>Программа не отправляет в игру команды ввода: ни клавиш, ни щелчков, ни действий по таймеру. Правило «одно действие на нажатие» относится к вводу; poe2pricer не выполняет его ни при автоматическом сканировании, ни по <kbd>Alt</kbd>+<kbd>F</kbd>.</li>
+  <li>Программа не отправляет в игру команды ввода: ни клавиш, ни щелчков, ни действий по таймеру. Правило «одно действие на нажатие» относится к вводу; Exile Lens не выполняет его ни при автоматическом сканировании, ни по <kbd>Alt</kbd>+<kbd>F</kbd>.</li>
   <li>Программа считывает изображение игры через оконный композитор Windows (Windows.Graphics.Capture) или с экрана (GDI). Оба способа не отправляют сообщений игре, не открывают её процесс и не читают его память.</li>
   <li>Программа не подключается к игровым серверам. Запросы идут на poe.ninja, торговый сайт (в пределах ограничений, которые сайт сообщает в каждом ответе, на момент написания «5 запросов за 10 секунд», а после отказа — только по истечении названной им паузы; с User-Agent, в котором указаны программа, её версия и репозиторий), poecdn, к источникам оценок слухов и на GitHub.</li>
   <li>Программа показывает цены из внешних источников, как и другие инструменты оценки. Именно к этому относится упоминание информации, обычно недоступной в игре; оно касается всех таких инструментов.</li>
@@ -882,19 +874,14 @@ seinem ersten Start.</p>
 
 <h2 id="bug"><span class="en">Report a bug</span>
 <span class="ru">Сообщить об ошибке</span><span class="de">Fehler melden</span></h2>
-<p class="en">Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> while the wrong price is on screen, then
-open an issue at <a href="https://github.com/saxe78/poe2pricer/issues">github.com/saxe78/poe2pricer/issues</a>
-with the files from <code>%LOCALAPPDATA%\poe2pricer\diagnostics</code> and the relevant lines
-of <code>log.txt</code>. The diagnosis picture shows your game as it was at that moment; the file next to it holds your settings (without file paths) and what was read.</p>
-<p class="ru">Пока неверная цена видна на экране, нажмите <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd>. Затем создайте обращение на <a href="https://github.com/saxe78/poe2pricer/issues">github.com/saxe78/poe2pricer/issues</a> и приложите файлы из <code>%LOCALAPPDATA%\poe2pricer\diagnostics</code> и относящиеся к проблеме строки <code>log.txt</code>. Снимок диагностики показывает игру в момент нажатия; соседний файл содержит настройки без путей к файлам и результаты распознавания. Журналы и диагностические данные сохраняют английский язык, чтобы автору было проще разобрать ошибку.</p>
-<p class="de"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> drücken, solange der falsche Preis zu sehen ist,
-dann ein Issue unter <a href="https://github.com/saxe78/poe2pricer/issues">github.com/saxe78/poe2pricer/issues</a>
-anlegen, mit den Dateien aus <code>%LOCALAPPDATA%\poe2pricer\diagnostics</code> und den passenden
-Zeilen aus <code>log.txt</code>. Das Diagnosebild zeigt dein Spiel, wie es in dem Moment war; die Datei daneben enthält deine Einstellungen (ohne Dateipfade) und das Gelesene.</p>
+<p class="en">Press <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> with the wrong price on screen. Check the screenshot and report for personal information before sharing them.</p>
+<p class="ru">Пока видна ошибка, нажмите <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd>. Перед отправкой проверьте снимок и отчёт на наличие личных данных.</p>
+<p class="de">Bei einem Preisfehler <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>F</kbd> drücken. Prüfe Bild und Bericht vor dem Teilen auf persönliche Daten.</p>
+<p><code>%LOCALAPPDATA%\poe2pricer\diagnostics</code></p>
 
-<p class="tagline foot en">poe2pricer is not affiliated with Grinding Gear Games or poe.ninja.</p>
-<p class="tagline foot ru">poe2pricer не связан с Grinding Gear Games или poe.ninja.</p>
-<p class="tagline foot de">poe2pricer steht in keiner Verbindung zu Grinding Gear Games oder poe.ninja.</p>
+<p class="tagline foot en">Exile Lens is not affiliated with Grinding Gear Games or poe.ninja.</p>
+<p class="tagline foot ru">Exile Lens не связан с Grinding Gear Games или poe.ninja.</p>
+<p class="tagline foot de">Exile Lens steht in keiner Verbindung zu Grinding Gear Games oder poe.ninja.</p>
 
 </div>
 <figure class="lightbox" id="lightbox" aria-hidden="true"><img src="" alt=""><figcaption></figcaption></figure>
@@ -932,7 +919,7 @@ Zeilen aus <code>log.txt</code>. Das Diagnosebild zeigt dein Spiel, wie es in de
       lang = known(lang) ? lang : "en";
       root.setAttribute("data-lang", lang);
       root.setAttribute("lang", lang);
-      document.title = { en: "poe2pricer — Guide", de: "poe2pricer — Anleitung", ru: "poe2pricer — Справка" }[lang];
+      document.title = { en: "Exile Lens — Guide", de: "Exile Lens — Anleitung", ru: "Exile Lens — Справка" }[lang];
       document.querySelector(".switch").setAttribute("aria-label", { en: "Language", de: "Sprache", ru: "Язык" }[lang]);
       document.getElementById("version-label").textContent = lang === "ru" ? "Версия" : "Version";
       for (var i = 0; i < buttons.length; i++)

@@ -128,7 +128,7 @@ jobs:
           for zip in release/*.zip; do
             unzip -q "$zip" -d "scan/$(basename "$zip" .zip)"
           done
-          test "$(find scan -name poe2pricer.exe | wc -l)" -eq 2
+          test "$(find scan -name ExileLens.exe | wc -l)" -eq 2
           docker volume create signatures
           docker run --rm -v signatures:/var/lib/clamav --entrypoint freshclam "$IMAGE" --stdout
           docker run --rm --network=none --cap-drop=ALL --user clamav \

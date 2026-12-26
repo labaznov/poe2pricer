@@ -83,7 +83,7 @@ public sealed unsafe class CompositionOverlay : IOverlay, IDisposable
         }
         const uint WS_POPUP = 0x80000000;
         const uint ex = 0x8 /* TOPMOST */ | 0x80 /* TOOLWINDOW */ | 0x08000000 /* NOACTIVATE */ | 0x20 /* TRANSPARENT */ | 0x200000 /* NOREDIRECTIONBITMAP */ | 0x80000 /* LAYERED */;
-        nint hwnd = CreateWindowExW(ex, ClassName, "poe2pricer overlay", WS_POPUP, 0, 0, 1, 1, 0, 0, GetModuleHandleW(0), 0);
+        nint hwnd = CreateWindowExW(ex, ClassName, "Exile Lens overlay", WS_POPUP, 0, 0, 1, 1, 0, 0, GetModuleHandleW(0), 0);
         if (hwnd == 0)
             throw new InvalidOperationException($"CreateWindowEx failed, error {Marshal.GetLastWin32Error()}");
         if (!SetLayeredWindowAttributes(hwnd, 0, 255, 2 /* LWA_ALPHA */))

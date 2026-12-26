@@ -147,7 +147,7 @@
     <value>If the game stutters, increase both intervals. The first applies while no window is shown, the second while one is shown (prices then disappear correspondingly later). Minimum: {0} s and {1} s; maximum for the second: {2} s. Values outside these limits are adjusted on save.</value>
   </data>
   <data name="TipStartWithWindows" xml:space="preserve">
-    <value>Adds poe2pricer to Windows startup for this user account; it then starts in the tray, without a window. Applied or removed on save.</value>
+    <value>Adds Exile Lens to Windows startup for this user account; it then starts in the tray, without a window. Applied or removed on save.</value>
   </data>
   <data name="CheckForUpdates" xml:space="preserve">
     <value>Check for updates</value>
@@ -159,13 +159,13 @@
     <value>Version {0} is available. Click here for the download page.</value>
   </data>
   <data name="UpdateAvailableTray" xml:space="preserve">
-    <value>poe2pricer {0} is available. Click to open the download page.</value>
+    <value>Exile Lens {0} is available. Click to open the download page.</value>
   </data>
   <data name="UpdateOffered" xml:space="preserve">
-    <value>Version {0} is available. Click here to download and install it; poe2pricer starts again, the game is not touched.</value>
+    <value>Version {0} is available. Click here to download and install it; Exile Lens starts again, the game is not touched.</value>
   </data>
   <data name="UpdateOfferedTray" xml:space="preserve">
-    <value>poe2pricer {0} is available. Click to download and install it.</value>
+    <value>Exile Lens {0} is available. Click to download and install it.</value>
   </data>
   <data name="UpdateDownloading" xml:space="preserve">
     <value>Downloading version {0} … {1} %</value>
@@ -372,34 +372,34 @@
     <value>Windows OCR for {0} is not installed. Available: {1}</value>
   </data>
   <data name="TextRecognitionOffer" xml:space="preserve">
-    <value>poe2pricer needs the English text recognition of Windows (language feature “English (United States)”). It is not installed on this computer.
+    <value>Exile Lens needs the English text recognition of Windows (language feature “English (United States)”). It is not installed on this computer.
 
 Install it now? Windows asks for administrator rights and downloads it; this needs an internet connection and may take a few minutes.
 
-Without it poe2pricer cannot start.</value>
+Without it Exile Lens cannot start.</value>
   </data>
   <data name="TextRecognitionFailed" xml:space="preserve">
     <value>The text recognition could not be installed ({0}).
 
-You can install it yourself: Windows Settings → Time &amp; language → Language &amp; region → Add a language → English (United States), with “Optical character recognition” ticked. Then start poe2pricer again.</value>
+You can install it yourself: Windows Settings → Time &amp; language → Language &amp; region → Add a language → English (United States), with “Optical character recognition” ticked. Then start Exile Lens again.</value>
   </data>
   <data name="TextRecognitionRestart" xml:space="preserve">
-    <value>The text recognition is installed. Please start poe2pricer again.</value>
+    <value>The text recognition is installed. Please start Exile Lens again.</value>
   </data>
   <data name="TextRecognitionWindowsRestart" xml:space="preserve">
-    <value>The text recognition is installed, but Windows needs a restart to finish it. Restart Windows by Settings → Windows Update → Restart now (a restart from the Start menu may put it off), then start poe2pricer again.</value>
+    <value>The text recognition is installed, but Windows needs a restart to finish it. Restart Windows by Settings → Windows Update → Restart now (a restart from the Start menu may put it off), then start Exile Lens again.</value>
   </data>
   <data name="TextRecognitionRestartPending" xml:space="preserve">
-    <value>Windows is waiting for a restart to finish an update; until then it cannot install the English text recognition. Restart Windows by Settings → Windows Update → Restart now, then start poe2pricer again. If the text recognition is still missing then, poe2pricer offers to install it.</value>
+    <value>Windows is waiting for a restart to finish an update; until then it cannot install the English text recognition. Restart Windows by Settings → Windows Update → Restart now, then start Exile Lens again. If the text recognition is still missing then, Exile Lens offers to install it.</value>
   </data>
   <data name="TextRecognitionInstalling" xml:space="preserve">
-    <value>Installing the English text recognition. Windows first checks its optional features (the long part), then downloads the feature, then installs it; measured 3 to 10 minutes. poe2pricer starts by itself when it is done. This window can be minimised.</value>
+    <value>Installing the English text recognition. Windows first checks its optional features (the long part), then downloads the feature, then installs it; measured 3 to 10 minutes. Exile Lens starts by itself when it is done. This window can be minimised.</value>
   </data>
   <data name="TextRecognitionInstallingFor" xml:space="preserve">
     <value>Running for {0}</value>
   </data>
   <data name="TextRecognitionCancelled" xml:space="preserve">
-    <value>The installation may still be running in the background. Start poe2pricer again later.</value>
+    <value>The installation may still be running in the background. Start Exile Lens again later.</value>
   </data>
   <data name="Items_one" xml:space="preserve">
     <value>{0:N0} item</value>
@@ -465,7 +465,7 @@ You can install it yourself: Windows Settings → Time &amp; language → Langua
     <value>Could not read custom rumour tiers ({0}). Saving is disabled for this run. File: {1}</value>
   </data>
   <data name="StartFailed" xml:space="preserve">
-    <value>poe2pricer cannot start: {0}
+    <value>Exile Lens cannot start: {0}
 
 Details: {1}</value>
   </data>
@@ -482,7 +482,7 @@ Details: {1}</value>
     <value>Browse…</value>
   </data>
   <data name="TipGameSettingsFile" xml:space="preserve">
-    <value>The file where Path of Exile 2 keeps its options (poe2_production_Config.ini). poe2pricer reads Popup Size and the game language from it. Applied on save.</value>
+    <value>The file where Path of Exile 2 keeps its options (poe2_production_Config.ini). Exile Lens reads Popup Size and the game language from it. Applied on save.</value>
   </data>
   <data name="InvalidFileNotFound" xml:space="preserve">
     <value>Invalid input: game settings file not found</value>
@@ -836,7 +836,7 @@ Details: {1}</value>
     <value>BEFORE THE FIRST START</value>
   </data>
   <data name="NoticeText" xml:space="preserve">
-    <value>poe2pricer is a third-party tool for Path of Exile 2. Before you run it beside the game, know what it does.
+    <value>Exile Lens is a third-party tool for Path of Exile 2. Before you run it beside the game, know what it does.
 
 • It reads the picture of the game window and draws prices over it: by itself when one of the windows opens, or on Alt+F, as you set it in Settings.
 • It presses no keys and clicks nothing.

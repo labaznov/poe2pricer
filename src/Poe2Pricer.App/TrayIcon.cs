@@ -17,7 +17,7 @@ public sealed class TrayIcon : IDisposable
     {
         icon = new Forms.NotifyIcon
         {
-            // In the size of the notification area: there the file holds the mirror alone, drawn for
+            // In the size of the notification area: there the file holds a simplified lens, drawn for
             // that size, instead of the large picture scaled down.
             Icon = File.Exists(iconPath) ? new System.Drawing.Icon(iconPath, Forms.SystemInformation.SmallIconSize) : System.Drawing.SystemIcons.Application,
             // Name and version; the status line is the program window's alone.
@@ -36,7 +36,7 @@ public sealed class TrayIcon : IDisposable
     public void Notify(string text, Action? clicked = null)
     {
         this.clicked = clicked;
-        icon.ShowBalloonTip(3000, "poe2pricer", text, Forms.ToolTipIcon.None);
+        icon.ShowBalloonTip(3000, Poe2Pricer.Core.AppInfo.Name, text, Forms.ToolTipIcon.None);
     }
 
     public void Dispose()

@@ -22,11 +22,11 @@
         "resolved": "1.2.161",
         "contentHash": "OpHNacIumnkhaaX3ZlQ/TCR4YPOJvud2/PAOoWb6o+mIrLwIVA275I5wAgt4q/1O2VrJeDwR1qFQyqzG4lUArg=="
       },
-      "poe2pricer": {
+      "ExileLens": {
         "type": "Project",
         "dependencies": {
-          "Poe2Pricer.Core": "[1.6.1, )",
-          "Poe2Pricer.Ui": "[1.6.1, )",
+          "Poe2Pricer.Core": "[2.0.0, )",
+          "Poe2Pricer.Ui": "[2.0.0, )",
           "Velopack": "[1.2.161, )"
         }
       },
@@ -41,7 +41,7 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "Poe2Pricer.Core": "[1.6.1, )"
+          "Poe2Pricer.Core": "[2.0.0, )"
         }
       }
     },

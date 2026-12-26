@@ -132,7 +132,7 @@ public sealed class RarityCorners
 
     // At 1440p each dark centre has a bright metal rim at radius 21–25 px.
     // Sample around the circle, allowing a quadrant under the defer badge.
-    private static bool Socket(Mat frame, Box cell)
+    internal static bool Socket(Mat frame, Box cell)
     {
         if (cell.Width < 56 || cell.Height < 56 || cell.X < 0 || cell.Y < 0 || cell.Right > frame.Width || cell.Bottom > frame.Height)
             return false;

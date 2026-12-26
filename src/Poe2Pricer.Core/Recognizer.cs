@@ -209,7 +209,16 @@ public sealed class Recognizer
                         work.Add((x, y, group));
                 }
         var found = new Proposal?[work.Count];
-        Parallel.For(0, work.Count, i => found[i] = Propose(bgr, grid, work[i].X, work[i].Y, work[i].Group));
+        Parallel.For(0, work.Count, i =>
+        {
+            var (x, y, group) = work[i];
+            found[i] = Propose(bgr, grid, x, y, group);
+            // A central socket straddles two cells. Retry the whole occupied slot
+            // before partitioning, with the same score and runner-up requirements.
+            if (found[i] is null && corners is not null && group.Key == (2, 3)
+                && RarityCorners.Socket(bgr, FavoursLocator.CellBox(grid, x, y, 2, 3)))
+                found[i] = Propose(bgr, grid, x, y, group, AroundSocket);
+        });
         var proposals = found.OfType<Proposal>().ToList();
 
         var used = new bool[Rows, Columns];
@@ -408,6 +417,20 @@ public sealed class Recognizer
         }
         double n = Math.Ceiling(crop.Rows / 2.0) * Math.Ceiling(crop.Cols / 2.0);
         return blue / n > Tune.BlueShare || red / n > Tune.RedShare || green / n > Tune.GreenShare || bright / n > Tune.BrightShare;
+    }
+
+    // On a 2×3 item the 24×48 template compresses the circular rim into an ellipse.
+    private static Reference AroundSocket(Reference reference)
+    {
+        var mask = reference.Mask.ToArray();
+        for (int y = 0; y < 48; y++)
+        for (int x = 0; x < 24; x++)
+        {
+            double dx = (x - 11.5) * 4 / 3, dy = y - 23.5;
+            if (dx * dx + dy * dy <= 49 || x >= 19 && y >= 41)
+                mask[y * 24 + x] = 0;
+        }
+        return reference with { Mask = mask };
     }
 
     // On the 24 x 48 descriptor of a 2 x 2 item each socket covers a
