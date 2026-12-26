@@ -95,6 +95,26 @@ internal static class LabelLayerTests
         Check("R7 §2 Every reward over 20 ex qualifies before rounding", rewards[0] is { MostValuable: false, Text: "20 ex" } && Highlight(rewards[0]));
         Check("R7 §2 Chaos display uses the league's Exalted rate", Reward("Above", "chaos").Unit == "chaos" && Highlight(Reward("Above", "chaos")));
         Check("R7 §2 Hiding the price keeps the independent defer hint", Reward("Above", floor: 1).Mark == "<" && Highlight(Reward("Above", floor: 1)));
+        var stackBook = new PriceBook("Stack");
+        stackBook.AddExchange(JsonNode.Parse("""
+            {"core":{"primary":"divine","rates":{"exalted":100,"chaos":10}},
+             "items":[{"id":"chaos","name":"Chaos Orb"},{"id":"perfect","name":"Perfect Chaos Orb"}],
+             "lines":[{"id":"chaos","primaryValue":0.10001},{"id":"perfect","primaryValue":2}]}
+            """)!, "Currency");
+        var orbs = new ItemMatch(1, 0, 1, 1, tile, "Perfect_Chaos_Orb", "Perfect Chaos Orb", .82, true,
+            [new("Perfect_Chaos_Orb", "Perfect Chaos Orb", .82), new("Chaos_Orb", "Chaos Orb", .82)],
+            ["Greater_Chaos_Orb", "Perfect_Chaos_Orb", "Chaos_Orb"], Count: 4);
+        var stack = Labels.For([orbs], stackBook, 0).Single();
+        var limit = new Settings { HighlightDefer = true, DeferAboveExalted = 40m };
+        Check("R22 §4 A stack worth 40.004 ex shows 40 ex and beats 40 regardless of candidate order",
+            stack is { Text: "40 ex", Mark: "!", RitualExalted: 40.004m } && Highlight(stack with { Defer = DeferState.Deferred }, limit));
+        Check("R22 §4 A new stack follows the threshold and switch",
+            Render(stack with { Defer = DeferState.New }, options: limit).RedAt(29, 10)
+            && !Highlight(stack, limit with { DeferAboveExalted = 40.004m })
+            && !Highlight(stack, limit with { HighlightDefer = false }));
+        Check("R22 §3 An unquoted grade cannot retain the provisional stack value",
+            Labels.For([orbs with { Uncertain = false, Name = "Greater Chaos Orb", CatalogId = "Greater_Chaos_Orb", ResolvedBy = "tooltip" }], stackBook, 0)
+                is [{ Text: null, RitualExalted: null, Mark: "?" }]);
         var outlined = Render(rewards[1]);
         Check("R7 §3 One green outline surrounds the whole 2x2 item", outlined.Edge(gloves) && !outlined.GreenAt(77, 42) && !outlined.GreenAt(31, 79));
         Check("R7 §3 The Divine orb retains its red outline inside the green one", outlined.Edge(gloves) && outlined.Framed());
@@ -113,8 +133,38 @@ internal static class LabelLayerTests
             Check($"R10 §9 A red warning sits on the left at {side}px without moving the price or icon", marked.Red > plain.Red && changes.Length > 0
                 && changes.All(i => i % 160 >= box.X + 3 && i % 160 < box.X + side / 2 && i / 160 >= box.Y + side / 4 && i / 160 < box.Bottom - side * .4));
         }
+        var sword = price with { Bounds = new Box(4, 4, 100, 150), Text = "1 ex", Unit = "ex" };
+        var clear = Render(sword);
+        var estimate = Render(sword with { Mark = "!" });
+        var badge = Enumerable.Range(0, 160 * 160).Where(i =>
+            !clear.Pixels.AsSpan(4 * i, 4).SequenceEqual(estimate.Pixels.AsSpan(4 * i, 4))).ToArray();
+        Check("R20 §20 The sword has one small red warning at the left without moving price or orb",
+            estimate.Red > clear.Red && badge.Length > 0 && badge.All(i => i % 160 is >= 7 and < 26 && i / 160 is >= 16 and < 45));
         var stash = Labels.ForStash([new StashSlot(0, "Valuable", tile, true, .81)], book, 0).Single();
         Check("R7 §4 Stash items have no hint", !Highlight(stash));
+        var fresh = rewards[1] with { Defer = DeferState.New };
+        var solid = Render(fresh);
+        Check("R21 §5 Solid red encloses all four sides of a new 2x2 item",
+            Enumerable.Range(12, 129).All(i => solid.RedAt(i, 10) && solid.RedAt(i, 147) && solid.RedAt(8, i) && solid.RedAt(145, i))
+            && !solid.RedAt(77, 42) && !solid.RedAt(31, 79) && !solid.RedAt(6, 60) && !solid.RedAt(147, 60));
+        var dashed = Render(fresh with { Defer = DeferState.Expiring });
+        Check("R21 §7 Red dashes alternate with gaps around a deferred item at risk",
+            Enumerable.Range(12, 125).Count(i => dashed.RedAt(i, 10) && !dashed.RedAt(i + 1, 10)) >= 5 && !dashed.GreenAt(77, 10));
+        foreach (var state in Enum.GetValues<DeferState>())
+        {
+            var item = rewards[0] with { Defer = state };
+            var custom = new Settings { HighlightDefer = true, DeferAboveExalted = 19.995m };
+            bool Stroke(Settings options)
+            {
+                var sample = Render(item, options: options);
+                return Enumerable.Range(10, 60).Any(x => state == DeferState.Deferred ? sample.GreenAt(x, 10) : sample.RedAt(x, 10));
+            }
+            Check($"R21 §8 {state} follows the configured fractional threshold and switch", Stroke(custom)
+                && !Stroke(custom with { DeferAboveExalted = item.RitualExalted!.Value })
+                && !Stroke(custom with { DeferAboveExalted = 29.75m }) && !Stroke(custom with { HighlightDefer = false }));
+        }
+        Check("R21 §8 All three hints explain the dashed warning", new[] { ("ru", "пунктир"), ("en", "dashed"), ("de", "gestrichelt") }
+            .All(t => Texts.In(t.Item1, "TipDefer").Contains(t.Item2, StringComparison.OrdinalIgnoreCase)));
         foreach (var key in new[] { "HighlightDefer", "TipDefer", "InvalidDefer" })
             Check($"R7 §1 {key} has three translations", Texts.Has(key) && Texts.Languages.Select(l => Texts.In(l, key)).Distinct().Count() == 3);
         var folder = Directory.CreateTempSubdirectory();
@@ -125,7 +175,7 @@ internal static class LabelLayerTests
             Check("F1 §5 A new profile enables live prices and retains the startup notice",
                 initial is { LiveTradePrice: true, TradeInPerson: false, NoticeShown: false, ExtendedDiagnostics: false, StartWithWindows: false });
             Check("F1 §5 Default Divine covers a quarter of the cell with a red border",
-                Render(price, options: initial) is { Icon.Width: 35, Icon.Height: 35 } fresh && fresh.Framed());
+                Render(price, options: initial) is { Icon.Width: 35, Icon.Height: 35 } initialIcon && initialIcon.Framed());
             Check("F1 §5 Default Exalted icon is 140 percent", Render(price with { Unit = "ex" }, options: initial).Icon.Width == 28);
             var classic = new MainWindow(new MainViewModel(original, ["Standard"], RumourBook.LoadCached(folder.FullName), store: s => s.Save(file)), "");
             WindowPicture.Of(classic, 0);
@@ -233,6 +283,12 @@ internal static class LabelLayerTests
     // Pixel measurements of one rendered label. Sample each side away from the rounded corners.
     private sealed record Sample(Rect Icon, int Red, int Green, int Width, int PriceTop, byte[] Pixels)
     {
+        public bool RedAt(int x, int y)
+        {
+            int i = (y * 160 + x) * 4;
+            return Pixels[i + 2] > 190 && Pixels[i + 1] < 95 && Pixels[i] < 95;
+        }
+
         public bool GreenAt(int x, int y)
         {
             int i = (y * 160 + x) * 4;

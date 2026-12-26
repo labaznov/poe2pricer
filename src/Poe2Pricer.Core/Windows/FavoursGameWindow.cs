@@ -346,7 +346,8 @@ public sealed class FavoursGameWindow(Pipeline pipeline) : IGameWindow
         ItemMatch[] Carried,
         bool[] Bare,
         bool Rolled = false,
-        Mat? FirstLook = null
+        Mat? FirstLook = null,
+        double[]? Compared = null
     ) : IOpenWindow
     {
         // FirstLook: the picture of the first reading while cells were doubtful — kept only
@@ -416,9 +417,12 @@ public sealed class FavoursGameWindow(Pipeline pipeline) : IGameWindow
                 return await Kind.ReadAsync(frame, grid ?? known);
             }
             // The button may have been covered, or have the same count on a new roll.
-            // Compare item identities before ReadFreed treats old cells as purchases.
-            if (grid is not null && Replacements(frame.Image, looks))
+            // Two matching rarity corners can also reveal a single item behind several
+            // remembered fragments, even if just one cell changed under a bright title.
+            if (grid is not null && (Compared is null || Moved(Compared, now.Cells))
+                && (Replacements(frame.Image, looks) || Pipeline.Corners.Weapons(frame.Image, Scan.Items).Any()))
             {
+                now = now with { Compared = now.Cells };
                 var fresh = await Kind.ReadAsync(frame, grid);
                 var changed = fresh.Scan.Items.Where(i => Certain(i) && CellsOf(i).Any(c => looks[c] is { Replaced: true })).ToArray();
                 if (Agreement(this, changed).Other.Length >= Tune.SameRollItems)
@@ -427,12 +431,39 @@ public sealed class FavoursGameWindow(Pipeline pipeline) : IGameWindow
                     FirstLook?.Dispose();
                     return fresh;
                 }
+                // A whole reward contradicts at most one position in Agreement. Keep
+                // the roll and its known names, but replace the stale cell pictures.
+                if (Reassembled(fresh))
+                {
+                    context.Log("rescanned: restored a fragmented reward");
+                    FirstLook?.Dispose();
+                    var names = Scan.Items.Concat(Carried).Where(i => !Unnamed(i) && !i.Uncertain).DistinctBy(Place).ToArray();
+                    return fresh with
+                    {
+                        Scan = fresh.Scan with { Items = fresh.Scan.Items.Select(i => Inherit(i, names)).ToArray() },
+                        Carried = names,
+                        Number = fresh.Number ?? Number,
+                        Compared = fresh.Cells
+                    };
+                }
             }
             // Take a missing button reference as soon as it becomes visible.
             if (Number is null)
                 now = now with { Number = Mark(frame.Image, known, Pipeline.Occluders.Detect(frame.Image, known, frame.Popup, frame.TextSize)) };
             return now.ReadFreed(frame, picture, looks, context);
         }
+
+        // Compare by cell, not pixels: the anchor can move a pixel as the tooltip leaves.
+        // A remaining hint hides the entire new item until its cells are readable.
+        private bool Reassembled(Open fresh)
+        {
+            var pieces = Scan.Items.Where(i => i.Columns == 1 && i.Rows == 1).SelectMany(CellsOf).ToHashSet();
+            var current = fresh.Scan.Items.Concat(fresh.Unseen).ToArray();
+            return current.Any(i => Large(i) && CellsOf(i).Count(pieces.Contains) >= 2)
+                && Scan.Items.Where(Large).All(old => current.Any(i => Place(i) == Place(old) && i.CatalogId == old.CatalogId));
+        }
+
+        private static bool Large(ItemMatch i) => Certain(i) && (i.Columns > 1 || i.Rows > 1);
 
         // Two separate old items must have lost their art to occupied cells. An empty
         // space after a purchase or several changed cells of one large item do not count.
@@ -479,7 +510,6 @@ public sealed class FavoursGameWindow(Pipeline pipeline) : IGameWindow
             var doubtful = Doubtful.Select((d, c) => d && !gone.Contains(c)).ToArray();
             // Within one roll a known large reward can be bought or covered, never split.
             // A bright tooltip edge alone must not replace its stored picture.
-            static bool Large(ItemMatch i) => Certain(i) && (i.Columns > 1 || i.Rows > 1);
             var known = items.Where(Large).SelectMany(CellsOf).ToHashSet();
             wanted.ExceptWith(known);
             if (wanted.Count == 0)
@@ -596,6 +626,8 @@ public sealed class FavoursGameWindow(Pipeline pipeline) : IGameWindow
                 popups.Any(p => (p.Kind == "hint" || dimmed && p.Kind == "dialog") && p.Bounds.Overlaps(item.Bounds, Tuning.Occluders.HideOverlap))
                 || !dimmed && Memory.Look(picture, Spot(item)) is { } spot && (spot.Covered || spot.Replaced && item != selected);
             var shown = new Recognition(grid, Scan.Items.Where(i => !Covered(i)).ToArray(), Scan.UnassignedCells, 0, popups, Scan.Items.Where(Covered).Concat(Unseen).ToArray());
+            // A tooltip can hide just the number while the underlying roll stays put.
+            shown = Pipeline.Stacks(frame.Image, shown);
             if (shown.Items.Any(Unnamed))
             {
                 var read = new List<(Occluder, string[])>();
@@ -610,6 +642,8 @@ public sealed class FavoursGameWindow(Pipeline pipeline) : IGameWindow
             var book = await prices;
             var settings = context.Settings;
             var labels = Labels.For(shown.Items, book, Labels.FloorInDivine(settings.FloorValue, settings.FloorUnit, book), settings.PriceUnit);
+            // The same item can gain a defer badge between two looks at an unchanged roll.
+            DeferBadge.Read(frame.Image, labels);
             var named = shown.Items.Where(i => i.ResolvedBy is not null).ToDictionary(i => (i.Row, i.Column));
             var next = this with { Scan = Scan with { Items = Scan.Items.Select(i => named.GetValueOrDefault((i.Row, i.Column)) ?? i).ToArray() } };
             // Without the pictures: the remembered roll lives on until the next, a first look

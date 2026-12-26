@@ -1,5 +1,5 @@
 {
-  "version": "72065519318a7837",
+  "version": "f90212df31e05358",
   "retrievedAt": "2026-12-12T06:53:05.681783+00:00",
   "items": [
     {
@@ -12662,6 +12662,19 @@
       "source": "poe.ninja UniqueArmours (Forbidden Rites)",
       "imageSource": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Uniques/Gamblesprint.webp",
       "art": "2DItems/Armours/Boots/Uniques/Gamblesprint",
+      "maxStackSize": null
+    },
+    {
+      "id": "Gatecrasher",
+      "nameEn": "Gatecrasher",
+      "nameKo": null,
+      "kind": "unique",
+      "image": "images/90e0b50028079d408429b2f5.png",
+      "width": 2,
+      "height": 4,
+      "source": "poe.ninja UniqueWeapons (Conquerors of Wraeclast)",
+      "imageSource": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Dcm9zc2Jvd3MvVW5pcXVlcy9JbXBhY3RDcm9zc2JvdyIsInciOjIsImgiOjQsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/5e5cd3500e/ImpactCrossbow.png",
+      "art": "2DItems/Weapons/TwoHandWeapons/Crossbows/Uniques/ImpactCrossbow",
       "maxStackSize": null
     },
     {

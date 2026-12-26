@@ -93,9 +93,15 @@ public sealed class RarityCorners
     // A socket can split a piece of equipment into apparent single items. Only pair a lone
     // opening corner with a lone closing one. Gaps, other corners and already recognised
     // multi-cell neighbours break the run.
-    public IEnumerable<(int X, int Y, int Width, int Height)> Weapons(Mat bgr, IEnumerable<ItemMatch> items)
+    public IEnumerable<(int X, int Y, int Width, int Height, bool Sockets)> Weapons(Mat bgr, IEnumerable<ItemMatch> items)
     {
         var cells = items.Where(i => i.Columns == 1 && i.Rows == 1).ToDictionary(i => (i.Column, i.Row));
+        // Four sockets obscure both ornaments. Require a complete square of
+        // independent rings, never just a dark area or a defer badge.
+        var rings = cells.Where(p => Socket(bgr, p.Value.Bounds)).Select(p => p.Key).ToHashSet();
+        foreach (var (x, y) in rings)
+            if (rings.Contains((x + 1, y)) && rings.Contains((x, y + 1)) && rings.Contains((x + 1, y + 1)))
+                yield return (x, y, 2, 2, true);
         foreach (var column in cells.Values.GroupBy(i => i.Column))
         {
             int? start = null;
@@ -112,16 +118,42 @@ public sealed class RarityCorners
                     start = item.Row;
                     opening = top;
                     if (top >= Tune.Strong && Wide(bgr, cells, item.Column, item.Row) is { } rows)
-                        yield return (item.Column, item.Row, 2, rows);
+                        yield return (item.Column, item.Row, 2, rows, false);
                 }
                 if (start is not { } row || BottomRight(bgr, item.Bounds) < (opening >= Tune.Strong ? Tune.Paired : Tune.Minimum))
                     continue;
                 int height = item.Row - row + 1;
                 if (height is 3 or 4)
-                    yield return (item.Column, row, 1, height);
+                    yield return (item.Column, row, 1, height, false);
                 start = null;
             }
         }
+    }
+
+    // At 1440p each dark centre has a bright metal rim at radius 21–25 px.
+    // Sample around the circle, allowing a quadrant under the defer badge.
+    private static bool Socket(Mat frame, Box cell)
+    {
+        if (cell.Width < 56 || cell.Height < 56 || cell.X < 0 || cell.Y < 0 || cell.Right > frame.Width || cell.Bottom > frame.Height)
+            return false;
+        int x = cell.X + cell.Width / 2, y = cell.Y + cell.Height / 2;
+        if (frame.At<Vec3b>(y, x)[1] > 22)
+            return false;
+        int hits = 0;
+        for (int i = 0; i < 16; i++)
+        {
+            var (sin, cos) = Math.SinCos(i * Math.PI / 8);
+            byte Green(int radius) => frame.At<Vec3b>(y + (int)Math.Round(radius * sin), x + (int)Math.Round(radius * cos))[1];
+            if (Green(11) > 24)
+                continue;
+            for (int radius = 19; radius <= 26; radius++)
+                if (Green(radius) > 48)
+                {
+                    hits++;
+                    break;
+                }
+        }
+        return hits >= 12;
     }
 
     // Scan both columns row by row. A gap or another ornament rules out a larger

@@ -75,10 +75,12 @@ public record ItemMatch(
     double Score,
     bool Uncertain,
     Candidate[] Candidates,
-    // Greyed-out member of a shape group: the symbol cannot tell the members apart.
+    // A grey omen, currency or equipment with shared art needs its own tooltip.
     string[]? Group = null,
     // How an uncertain item was settled, e.g. "tooltip".
-    string? ResolvedBy = null
+    string? ResolvedBy = null,
+    // Null while a Ritual stack's quantity is unreadable.
+    int? Count = 1
 );
 
 public record Occluder(string Kind, Box Bounds, double Score);

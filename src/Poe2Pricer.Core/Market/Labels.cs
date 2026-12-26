@@ -1,8 +1,9 @@
 namespace Poe2Pricer.Core.Market;
 
 public enum Tier { Low, Normal, High, Divine }
+public enum DeferState { Deferred, New, Expiring }
 
-// What the overlay draws on one item. Mark "!" = greyed-out group omen. Any price
+// What the overlay draws on one item. Mark "!" = ambiguous artwork. Any price
 // with this mark is provisional until the tooltip identifies the variant.
 // "?" = recognised but poe.ninja has no price.
 // Row = a line label beside a list (orb left, number right), otherwise centred on an item.
@@ -31,7 +32,8 @@ public sealed record Label(
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Frame = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Caption = null,
     // Only a priced Ritual reward carries a value for the defer outline, including a hidden price.
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] decimal? RitualExalted = null
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] decimal? RitualExalted = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] DeferState? Defer = null
 );
 
 public static class Labels
@@ -200,12 +202,24 @@ public static class Labels
         return labels.ToArray();
     }
 
-    // The highest visual score wins even when the colour is lost. Never substitute
-    // a more valuable sibling or a lower-ranked variant with an available quote.
-    private static Price? Estimate(ItemMatch item, PriceBook prices) =>
-        item.Candidates is [var first, ..] && item.Group?.Contains(first.Id) == true
-            ? prices.Find(first.Name)
-            : null;
+    private static Price? Estimate(ItemMatch item, PriceBook prices)
+    {
+        if (item.Group is not { } group)
+            return null;
+        if (group.Contains("Chaos_Orb"))
+            return prices.Find("Chaos Orb");
+        // Grey omens keep their visual winner even when another variant has a quote.
+        if (item.Columns * item.Rows == 1)
+            return item.Candidates is [var first, ..] && group.Contains(first.Id) ? prices.Find(first.Name) : null;
+
+        // Shared equipment art has no visual winner. Only a sole quote is a usable estimate.
+        var quotes = item.Candidates
+            .Where(c => group.Contains(c.Id))
+            .Select(c => prices.Find(c.Name))
+            .Where(p => p is not null)
+            .ToArray();
+        return quotes is [var only] ? only : null;
+    }
 
     public static Label[] For(IEnumerable<ItemMatch> items, PriceBook prices, decimal floorDivine, string unit = "ex")
     {
@@ -218,11 +232,13 @@ public static class Labels
             // replace it, and its name takes precedence over the original candidates.
             var price = item.Uncertain ? Estimate(item, prices) : prices.Find(item.Name);
             string? warning = item.Uncertain ? "!" : null;
-            if (price is null)
+            if (price is null || item.Count is not { } count)
             {
                 labels.Add((new(item.Bounds, null, warning ?? "?", "ex", Tier.Normal, false), -1));
                 continue;
             }
+            if (count != 1)
+                price = price with { Divine = price.Divine * count };
             // Below the floor: "<" (recognised, cheap); not competing for the top price.
             if (BelowFloor(price, floorDivine, unit))
             {

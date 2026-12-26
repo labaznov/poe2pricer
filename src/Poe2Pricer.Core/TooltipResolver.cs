@@ -1,6 +1,6 @@
 namespace Poe2Pricer.Core;
 
-// Settles a greyed-out group omen ("!") with the name read from its own tooltip. Only the
+// Resolves ambiguous artwork ("!") with the name read from its own tooltip. Only the
 // hovered cell may be settled: the name of any other item of the same group (a coloured
 // Resurgence next to a grey Sinistral omen) would otherwise be taken for the grey one.
 // Keyboard UI: the item under the mouse pointer, as Windows reports it.

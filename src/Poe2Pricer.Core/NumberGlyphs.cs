@@ -174,6 +174,64 @@ public sealed partial class NumberGlyphs : IDisposable
         }
     }
 
+    // The white stack count sits over gold art. Keep neutral strokes, discard
+    // isolated glints and require the complete number to start at the left.
+    internal int? Stack(Mat frame, Box cell)
+    {
+        if (cell.Width < 32 || cell.Height < 26 || cell.X < 0 || cell.Y < 0 || cell.Right > frame.Width || cell.Bottom > frame.Height)
+            return null;
+        using var ink = new Mat(23, 30, MatType.CV_8UC1, Scalar.Black);
+        for (int y = 0; y < ink.Height; y++)
+        for (int x = 0; x < ink.Width; x++)
+        {
+            var p = frame.At<Vec3b>(cell.Y + y + 3, cell.X + x + 2);
+            if (Math.Abs(p[0] - p[1]) <= 6 && Math.Abs(p[2] - p[1]) <= 6)
+                ink.Set(y, x, p[1]);
+        }
+        using var mask = new Mat();
+        Cv2.Threshold(ink, mask, 125, 255, ThresholdTypes.Binary);
+        Cv2.FindContours(mask, out Point[][] shapes, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
+        var boxes = shapes.Select(c => Cv2.BoundingRect(c)).Where(b => b.Height >= 5).OrderBy(b => b.X).ToArray();
+        if (boxes.Length is < 1 or > 2 || boxes[0].X is < 1 or > 10
+            || boxes.Any(b => b.Height is < 10 or > 19 || b.Width is < 4 or > 13 || b.Y is < 1 or > 8)
+            || boxes.Length == 2 && (boxes[1].Left - boxes[0].Right is < 0 or > 6 || Math.Abs(boxes[1].Y - boxes[0].Y) > 3))
+            return null;
+
+        int count = 0;
+        foreach (var box in boxes)
+        {
+            using var seen = new Mat(ink, box);
+            if (Digit(seen) is not { } digit || count == 0 && digit == 0)
+                return null;
+            count = 10 * count + digit;
+        }
+        return count <= 20 ? count : null;
+    }
+
+    private int? Digit(Mat seen)
+    {
+        double best = 0, second = 0;
+        int? digit = null;
+        using var mask = new Mat();
+        using var fitted = new Mat();
+        using var result = new Mat();
+        foreach (var (ch, picture) in templates)
+        {
+            if (!char.IsAsciiDigit(ch[0]))
+                continue;
+            Cv2.Threshold(picture, mask, 125, 255, ThresholdTypes.Binary);
+            using var glyph = new Mat(picture, Cv2.BoundingRect(mask));
+            Cv2.Resize(glyph, fitted, seen.Size(), 0, 0, InterpolationFlags.Area);
+            Cv2.MatchTemplate(seen, fitted, result, TemplateMatchModes.CCorrNormed);
+            double score = result.At<float>(0, 0);
+            if (score > best)
+                (best, second, digit) = (score, best, ch[0] - '0');
+            else
+                second = Math.Max(score, second);
+        }
+        return best >= .80 && best - second >= .035 ? digit : null;
+    }
+
     public void Dispose()
     {
         foreach (var (_, picture) in templates)

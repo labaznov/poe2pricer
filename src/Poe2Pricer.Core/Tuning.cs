@@ -58,6 +58,11 @@ public static class Tuning
             [(1.0, 0.0, 0.0), (.96, -.025, 0.0), (.96, -.025, -.0125), (.96, -.025, -.025), (.78, 0.0, 0.0)];
         public static readonly (double Scale, double ShiftX, double ShiftY)[] CurrencyVariants = [(1.0, 0.0, 0.0), (.78, 0.0, 0.0)];
 
+        // Measured on a 70 x 281 slot: the thin shaft sits one pixel left and two down.
+        // Keep the centred drawing too, with the same score and lead required for both.
+        public static readonly (double Scale, double ShiftX, double ShiftY)[] ScreamcatcherVariants =
+            [(1.0, 0.0, 0.0), (1.0, -1.0 / 70, 2.0 / 281)];
+
         // Occupied cell: inner square (offset and size as share of the cell size), sampled every
         // second pixel; blue (normal), red (cannot wear) or bright content above these shares.
         // Blue: B > R × BlueOverRed + 4 and B > G × BlueOverGreen + 3; red: R > B × 1.3 + 4 and

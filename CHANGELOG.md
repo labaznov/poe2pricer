@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1-ritual.22 · Community fork
+
+- Ritual now distinguishes valuable new rewards (solid red), deferred rewards (green) and deferred rewards at risk (dashed red). All three use the same threshold in Settings.
+- Chaos Orb stacks show their total value. The ordinary, Greater and Perfect grades share an icon. Until the tooltip identifies the grade, `!` marks an estimate using the ordinary Chaos Orb price.
+- A four-socket helmet such as Greymake gets one price. Empty sockets no longer appear as separate omens on that helmet.
+- Improved recognition of Gatecrasher and Screamcatcher. Elysium and Requiem can show the only available quote with `!` until hover confirms the sword.
+- Fixed stale price labels when a tooltip obscures part of a larger reward during a reroll.
+
 ## 1.6.1-ritual.16 · Community fork
 
 - Improved Ritual prices after hovering or rerolling, including socketed items, deferred idols and Kalandra’s Touch.

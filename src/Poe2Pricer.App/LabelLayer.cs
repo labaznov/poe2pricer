@@ -99,8 +99,14 @@ public sealed class LabelLayer : FrameworkElement
             if (Options.HighlightDefer && l.RitualExalted > Options.DeferAboveExalted)
             {
                 // Inset the stroke so neighbouring rewards keep their own edges.
-                double line = DeferBorder.Thickness;
-                dc.DrawRectangle(null, DeferBorder, new Rect(b.X + line / 2, b.Y + line / 2, b.Width - line, b.Height - line));
+                var border = l.Defer switch
+                {
+                    DeferState.New => NewBorder,
+                    DeferState.Expiring => ExpiringBorder,
+                    _ => DeferBorder
+                };
+                double line = border.Thickness;
+                dc.DrawRectangle(null, border, new Rect(b.X + line / 2, b.Y + line / 2, b.Width - line, b.Height - line));
             }
             if (l.Mark is "<" or "?")
             {
@@ -112,11 +118,12 @@ public sealed class LabelLayer : FrameworkElement
                 Text(dc, l.Mark, 18, Brushes.Silver, cx, b.Bottom - 15);
                 continue;
             }
+            double cell = Math.Min(Tuning.Favours.Cell, Math.Min(b.Width, b.Height));
             if (l.Mark == "!" && l.Text is not null)
             {
                 // Reserve the bottom for the price and the top right for the currency.
-                double height = Math.Round(b.Height * .26);
-                var badge = new Rect(b.X + 5, b.Y + Math.Ceiling(b.Height * .27), 14, height);
+                double height = Math.Round(cell * .26);
+                var badge = new Rect(b.X + 5, b.Y + Math.Ceiling(cell * .27), 14, height);
                 dc.DrawRoundedRectangle(Plate, null, badge, 4, 4);
                 Text(dc, "!", height, Brushes.Red, badge.X + badge.Width / 2, badge.Y + height / 2);
             }
@@ -140,7 +147,6 @@ public sealed class LabelLayer : FrameworkElement
             // top right the orb (for every window alike).
             // The orb belongs to one slot even on a large unique. On small stash tabs
             // reclaim the outer padding first, leaving a gap above the number.
-            double cell = Math.Min(Tuning.Favours.Cell, Math.Min(b.Width, b.Height));
             double side = Math.Max(OrbSize, Math.Round(OrbSize * Percent(l) / 100 * cell / Tuning.Favours.Cell));
             double space = b.Height - side - 1,
                 pw = text.Width + 12,
@@ -161,6 +167,8 @@ public sealed class LabelLayer : FrameworkElement
     private const double OrbSize = 20;
     private static readonly Pen DivineBorder = FrozenPen(Color.FromRgb(255, 38, 38), 2);
     private static readonly Pen DeferBorder = FrozenPen(Color.FromRgb(44, 255, 94), 3);
+    private static readonly Pen NewBorder = FrozenPen(Color.FromRgb(255, 38, 38), 3);
+    private static readonly Pen ExpiringBorder = FrozenPen(Color.FromRgb(255, 38, 38), 3, new DashStyle([3, 2], 0));
 
     private int Percent(Label label) => label.Unit == "div" ? Options.DivineIconSize : Options.CurrencyIconSize;
 
@@ -374,9 +382,11 @@ public sealed class LabelLayer : FrameworkElement
     private static readonly Dictionary<string, Pen> FramePens = new[] { "loot", "danger", "weaker", "neutral" }.ToDictionary(k => k, k => FrozenPen(Poe2Pricer.Ui.RuneColours.Of(k), 5));
     private static readonly Dictionary<string, Pen> CaptionPens = new[] { "loot", "danger", "weaker", "neutral" }.ToDictionary(k => k, k => FrozenPen(Poe2Pricer.Ui.RuneColours.Of(k), 2));
 
-    private static Pen FrozenPen(Color colour, double width)
+    private static Pen FrozenPen(Color colour, double width, DashStyle? dash = null)
     {
         var pen = new Pen(new SolidColorBrush(colour), width);
+        if (dash is not null)
+            pen.DashStyle = dash;
         pen.Freeze();
         return pen;
     }

@@ -29,7 +29,7 @@ public sealed class Recognizer
         bool Trained = false
     );
 
-    private sealed record Proposal(int X, int Y, int W, int H, Candidate[] Candidates, double Score);
+    private sealed record Proposal(int X, int Y, int W, int H, Candidate[] Candidates, double Score, string[]? Group = null);
 
     private sealed record AppearancePrototype(
         string CatalogId,
@@ -70,6 +70,8 @@ public sealed class Recognizer
             // Deferred Ritual idols use the same inset and offset as omens.
             item.Id.StartsWith("Omen_") || item.Art.StartsWith("2DItems/Currency/TormentedSpiritSocketables/RitualCorruptedIdol", StringComparison.Ordinal)
                 ? Tune.OmenVariants
+            : item.Art == "2DItems/Weapons/TwoHandWeapons/Staves/Uniques/Screamcatcher"
+                ? Tune.ScreamcatcherVariants
             : item.Kind == "currency" && item.Width == 1 && item.Height == 1
                 ? Tune.CurrencyVariants
             : [(1.0, 0.0, 0.0)];
@@ -230,14 +232,14 @@ public sealed class Recognizer
             items.Add(item);
         }
         if (corners is not null)
-            foreach (var (x, y, width, height) in corners.Weapons(bgr, items).ToArray())
+            foreach (var (x, y, width, height, sockets) in corners.Weapons(bgr, items).ToArray())
             {
                 var group = groups.FirstOrDefault(g => g.Key == (width, height));
                 if (group is null)
                     continue;
-                // The ornaments establish the slot, not the name. Never price a piece of it
-                // when even the unobstructed ends cannot settle the match.
-                var match = Propose(bgr, grid, x, y, group, ends: true);
+                // The ornaments or sockets establish the slot. Use the exposed
+                // art to identify it and keep the whole slot even if that fails.
+                var match = Propose(bgr, grid, x, y, group, sockets ? BetweenSockets : Ends);
                 var bounds = FavoursLocator.CellBox(grid, x, y, width, height);
                 if (items.Any(i => (i.Columns > 1 || i.Rows > 1) && i.Bounds.Intersects(bounds)))
                     continue;
@@ -288,18 +290,18 @@ public sealed class Recognizer
             FavoursLocator.CellBox(grid, p.X, p.Y, p.W, p.H),
             best?.Id, best?.Name ?? "", p.Score,
             best is null || p.Score < Tune.MinimumScore || margin < Tune.MinimumMargin,
-            p.Candidates
+            p.Candidates, p.Group
         );
     }
 
-    private static Proposal? Propose(Mat bgr, FavoursGrid grid, int x, int y, IGrouping<(int, int), Reference> group, bool ends = false)
+    private static Proposal? Propose(Mat bgr, FavoursGrid grid, int x, int y, IGrouping<(int, int), Reference> group, Func<Reference, Reference>? visible = null)
     {
         var (w, h) = group.Key;
         var box = FavoursLocator.CellBox(grid, x, y, w, h);
         using var roi = new Mat(bgr, box.Rect());
         var (g, e) = Describe(roi);
         var color = ColorPixels(roi);
-        var scored = group.Select(r => (Reference: r, Score: Score(ends ? Ends(r) : r, g, e, color))).ToArray();
+        var scored = group.Select(r => (Reference: r, Score: Score(visible?.Invoke(r) ?? r, g, e, color))).ToArray();
         var learned = scored
             .Where(r => r.Reference.Trained)
             .GroupBy(r => r.Reference.Item.Id)
@@ -316,18 +318,34 @@ public sealed class Recognizer
             .GroupBy(r => r.Id)
             .Select(g => g.MaxBy(r => r.Score)!)
             .OrderByDescending(r => r.Score)
-            .Take(3)
+            .Take(w * h == 1 ? 4 : 3)
             .ToArray();
         if (candidates.Length == 0)
             return null;
-        // Two items drawn with the same picture (Elysium and Requiem, PoE2 1.0) tie: the lead is
-        // the one over the next picture. The tie stays in the margin, so the item is uncertain and
-        // gets no price, but it is not cut up into smaller ones.
+        // The three Chaos Orb grades tie on one picture. Require a lead over the
+        // next distinct candidate, keeping only the usual top three for display.
+        if (w * h == 1)
+        {
+            double score = candidates[0].Score;
+            double rival = candidates.Length == 4 ? candidates[3].Score : 0;
+            if (candidates.Length == 4)
+                candidates = candidates[..3];
+            string[]? grades = candidates.Length == 3 && score >= Tune.MinimumScore && score - rival >= Tune.MinimumMargin
+                && candidates.All(c => c.Score == score && c.Id is "Chaos_Orb" or "Greater_Chaos_Orb" or "Perfect_Chaos_Orb")
+                    ? candidates.Select(c => c.Id).ToArray() : null;
+            return new(x, y, w, h, candidates, score, grades);
+        }
+        // Elysium and Requiem share a picture. The lead over other pictures establishes
+        // the whole slot, while the tied names still need the item's own tooltip.
         string Picture(Candidate c) => group.First(r => r.Item.Id == c.Id).Item.Image;
         var lead = candidates[0].Score - (candidates.Skip(1).FirstOrDefault(c => Picture(c) != Picture(candidates[0]))?.Score ?? 0);
-        return w * h == 1 || candidates[0].Score >= Tune.MinimumMultiCellScore && lead >= Tune.MinimumMultiCellMargin
-            ? new(x, y, w, h, candidates, candidates[0].Score)
-            : null;
+        if (candidates[0].Score < Tune.MinimumMultiCellScore || lead < Tune.MinimumMultiCellMargin)
+            return null;
+        string[]? shared = candidates is [var first, var second, ..]
+            && first.Score == second.Score && Picture(first) == Picture(second)
+                ? candidates.TakeWhile(c => c.Score == first.Score && Picture(c) == Picture(first)).Select(c => c.Id).ToArray()
+                : null;
+        return new(x, y, w, h, candidates, candidates[0].Score, shared);
     }
 
     // Whether a cell holds (part of) an item on this frame.
@@ -390,6 +408,21 @@ public sealed class Recognizer
         }
         double n = Math.Ceiling(crop.Rows / 2.0) * Math.Ceiling(crop.Cols / 2.0);
         return blue / n > Tune.BlueShare || red / n > Tune.RedShare || green / n > Tune.GreenShare || bright / n > Tune.BrightShare;
+    }
+
+    // On the 24 x 48 descriptor of a 2 x 2 item each socket covers a
+    // 10 x 20 ellipse. Keep the visible cross and exclude the defer badge.
+    private static Reference BetweenSockets(Reference reference)
+    {
+        var mask = reference.Mask.ToArray();
+        for (int y = 0; y < 48; y++)
+        for (int x = 0; x < 24; x++)
+        {
+            double dx = 2 * (x % 12 - 5.5), dy = y % 24 - 11.5;
+            if (dx * dx + dy * dy <= 100 || x >= 19 && y >= 38)
+                mask[y * 24 + x] = 0;
+        }
+        return reference with { Mask = mask };
     }
 
     // Compare the outer quarters, clear of sockets and their rims. Never alter shared templates.

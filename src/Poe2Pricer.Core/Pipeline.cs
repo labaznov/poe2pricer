@@ -79,7 +79,19 @@ public sealed class Pipeline : IDisposable
     }
 
     // The grid is known already: the window stays where it was read (FavoursGameWindow).
-    public Recognition Scan(Mat frame, FavoursGrid grid) => Corners.Unmask(frame, Groups.MarkGreyed(frame, Recognizer.Recognize(frame, grid, Corners)));
+    public Recognition Scan(Mat frame, FavoursGrid grid) =>
+        Stacks(frame, Corners.Unmask(frame, Groups.MarkGreyed(frame, Recognizer.Recognize(frame, grid, Corners))));
+
+    internal Recognition Stacks(Mat frame, Recognition scan)
+    {
+        if (!scan.Items.Any(i => i.Group?.Contains("Chaos_Orb") == true))
+            return scan;
+        return scan with
+        {
+            Items = scan.Items.Select(i => i.Group?.Contains("Chaos_Orb") == true
+                ? i with { Count = Glyphs.Stack(frame, i.Bounds) } : i).ToArray()
+        };
+    }
 
     public void Dispose()
     {

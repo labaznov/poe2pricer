@@ -31,7 +31,32 @@ if (args.Length == 0)
     if (!UpdateCheck.Repository.Equals("labaznov/poe2pricer") || !AppInfo.Repository.Equals(UpdateCheck.RepositoryPage))
         throw new InvalidDataException("F1 §1 the portable build must identify its own fork");
     Console.WriteLine("PASS F1 §1 The fork owns its update links");
-    return 0;
+    // F2 §2. Exercise socket geometry and the shared Chaos icon without game captures or OCR.
+    Draw("Chaos_Orb", 6);
+    var helmetBox = FavoursLocator.CellBox(layout, 8, 0, 2, 2);
+    using (var helmetArt = Cv2.ImRead(Path.Combine("data/catalog", engine.Catalog.Items.Single(i => i.Id == "Greymake").Image)))
+    using (var region = new Mat(board, helmetBox.Rect()))
+    {
+        Cv2.Resize(helmetArt, region, region.Size(), 0, 0, InterpolationFlags.Area);
+        foreach (int x in new[] { 35, 105 })
+        foreach (int y in new[] { 35, 105 })
+        {
+            Cv2.Circle(region, new Point(x, y), 25, Scalar.All(86), -1);
+            Cv2.Circle(region, new Point(x, y), 20, Scalar.All(8), -1);
+        }
+    }
+    var scanned = engine.Recognize(board, layout, new RarityCorners("data/ui", engine.Catalog)).Items;
+    int errors = 0;
+    void Verify(string name, bool pass)
+    {
+        Console.WriteLine($"{(pass ? "PASS" : "FAIL")} F2 §2 {name}");
+        if (!pass) errors++;
+    }
+    Verify("Chaos Orbs await the grade from the tooltip", scanned.SingleOrDefault(i => i.Column == 6) is { Uncertain: true, Group: { Length: 3 } grades }
+        && grades.ToHashSet().SetEquals(["Chaos_Orb", "Greater_Chaos_Orb", "Perfect_Chaos_Orb"]));
+    Verify("Four sockets belong to one Greymake", scanned.Where(i => i.Bounds.Intersects(helmetBox)).ToArray()
+        is [{ CatalogId: "Greymake", Uncertain: false, Bounds: var fullHelmet }] && fullHelmet == helmetBox);
+    return errors;
 }
 
 using var capture = Cv2.ImRead(args[0]);
@@ -292,6 +317,89 @@ if (args.Length > 1)
                 }
                 await Uncover(armour, 2, 2, 3, "Bristleboar");
                 await Uncover(crossbow, 3, 0, 4, "Mist Whisper");
+                if (args.Length >= 18)
+                {
+                    foreach (var category in new[] { "Breach", "Fragments" })
+                        quotes.AddExchange(Read(category), category);
+                    using var clear = Capture(args[17]);
+                    async Task Restore(GameCapture.Frame shot, int x, int y, int height, string name, int shift, int width = 2)
+                    {
+                        var layout = pipeline.Locator.Locate(shot.Image)!;
+                        var slot = FavoursLocator.CellBox(layout, x, y, 2, height);
+                        var expected = await Fresh(shot, quotes);
+                        using var partial = new GameCapture.Frame(shot.Image.Clone(), shot.ScreenBounds);
+                        // A bright tooltip covers the top of the item while the lower cells stay visible.
+                        Cv2.Rectangle(partial.Image, FavoursLocator.CellBox(layout, x, y, width, 1).Rect(), Scalar.All(215), -1);
+                        if (shift > 0)
+                        {
+                            // Two grey omens were obscured along with the bow.
+                            foreach (var (column, row) in new[] { (1, 0), (0, 2) })
+                                Cv2.Rectangle(partial.Image, FavoursLocator.CellBox(layout, column, row, 1, 1).Rect(), Scalar.All(215), -1);
+                            using var area = new Mat(partial.Image, new Rect(0, layout.Bounds.Bottom, partial.Image.Width, partial.Image.Height - layout.Bounds.Bottom));
+                            using var saved = area.Clone();
+                            using var source = new Mat(saved, new Rect(shift, 0, saved.Width - shift, saved.Height));
+                            using var dest = new Mat(area, new Rect(0, 0, source.Width, source.Height));
+                            source.CopyTo(dest);
+                        }
+                        var remembered = pipeline.Locator.Locate(partial.Image)!;
+                        var opening = await Fresh(partial, quotes);
+                        var messages = new List<string>();
+                        var watch = new LookContext(RumourBook.LoadCached("tests/Ritual"), new Settings(), messages.Add);
+                        async Task<Picture> Advance(Picture previous, GameCapture.Frame image)
+                        {
+                            var glance = previous.Next.Glance(image.Image, quotes, watch);
+                            var next = glance is Glance.Reread update ? update.Next : previous.Next;
+                            var window = await next.FollowAsync(image, watch);
+                            return await window!.LabelAsync(image, Task.FromResult(quotes), watch);
+                        }
+                        var recovered = await Advance(opening, shot);
+                        var scans = messages.Count;
+                        var stable = await Advance(recovered, shot);
+                        Check($"§17 Unchanged {name} needs no further scan, shift {shift}, width {width}", messages.Count == scans);
+                        string Tags(Picture picture) => string.Join(", ", picture.Labels.Where(l => l.Bounds.Intersects(slot)).Select(l => $"{l.Bounds.Width}x{l.Bounds.Height} {l.Text}"));
+                        Console.WriteLine($"R17 {name} {remembered.Bounds.X} -> {layout.Bounds.X}: {Tags(opening)} -> {Tags(recovered)} -> {Tags(stable)}, expected {Tags(expected)}, {expected.Labels.Length} labels");
+                        if (shift > 0)
+                        {
+                            using var hinted = new GameCapture.Frame(shot.Image.Clone(), shot.ScreenBounds);
+                            using (var hint = Cv2.ImRead("data/ui/hint-alt.png"))
+                            using (var destination = new Mat(hinted.Image, new Rect(slot.Right - 48, slot.Y + 12, hint.Width, hint.Height)))
+                                hint.CopyTo(destination);
+                            var covered = await Advance(opening, hinted);
+                            var visible = await Advance(covered, shot);
+                            Check("§17 A remaining hint blocks all prices inside the bow", covered.Labels.All(l => !l.Bounds.Intersects(slot)));
+                            Check("§17 The bow and neighbours return after the final hint", Same(visible, expected, 18));
+                            Check("§17 Both grey neighbours recover their own prices and outlines", new[] { (1, 0), (0, 2) }.All(p =>
+                                recovered.Labels.Any(l => l.Bounds == FavoursLocator.CellBox(layout, p.Item1, p.Item2, 1, 1)
+                                    && l.RitualExalted == quotes.Find("Omen of Amelioration")!.Exalted)));
+                        }
+                        Check($"§17 {name} repair keeps the roll, shift {shift}, width {width}", !messages.Any(m => m.Contains("new roll detected")));
+                        Check($"§17 {name} has no fragment price after the bright cover leaves, shift {shift}, width {width}",
+                            recovered.Labels.Where(l => l.Bounds.Intersects(slot)).ToArray() is [{ Bounds: var full, Text: var price }]
+                            && full == slot && price == quotes.Find(name)?.TextIn("ex"));
+                        Check($"§17 {name} recovers the complete board, shift {shift}, width {width}", Same(recovered, expected, expected.Labels.Length));
+                        Check($"§17 {name} remains stable, shift {shift}, width {width}", Same(stable, expected, expected.Labels.Length));
+                    }
+                    await Restore(clear, 1, 1, 4, "Mist Whisper", 1);
+                    await Restore(clear, 1, 1, 4, "Mist Whisper", 0);
+                    await Restore(clear, 1, 1, 4, "Mist Whisper", 0, 1);
+                    await Restore(armour, 2, 2, 3, "Bristleboar", 0);
+                    await Restore(crossbow, 3, 0, 4, "Mist Whisper", 0);
+
+                    // A known sibling from before greying must take precedence over a fresh guess.
+                    var position = pipeline.Locator.Locate(clear.Image)!;
+                    using var earlier = new GameCapture.Frame(clear.Image.Clone(), clear.ScreenBounds);
+                    Cv2.Rectangle(earlier.Image, FavoursLocator.CellBox(position, 1, 1, 2, 1).Rect(), Scalar.All(215), -1);
+                    var neighbour = FavoursLocator.CellBox(position, 0, 7, 1, 1);
+                    var sibling = pipeline.Recognizer.Catalog.Items.Single(i => i.Id == "Omen_of_Dextral_Erasure");
+                    using (var art = Cv2.ImRead(Path.Combine("data/catalog", sibling.Image), ImreadModes.Color))
+                    using (var destination = new Mat(earlier.Image, neighbour.Rect()))
+                        Cv2.Resize(art, destination, destination.Size());
+                    var named = await Fresh(earlier, quotes);
+                    var repaired = await Continue(named, clear);
+                    var siblingValue = quotes.Find("Omen of Dextral Erasure")!.Exalted;
+                    Check("§17 Confirmed neighbouring omen survives the repair", new[] { named, repaired }.All(p =>
+                        p.Labels.Any(l => l.Bounds == neighbour && l.Mark is null && l.RitualExalted == siblingValue)));
+                }
             }
 
             if (args.Length >= 11)
@@ -439,6 +547,320 @@ if (args.Length > 1)
                     using (var target = new Mat(unreadable, lastRow))
                         Cv2.Resize(original, target, target.Size());
                     Check("§13 An inner corner on the fourth row protects a real gem", Separate());
+                }
+
+                if (args.Length >= 26)
+                {
+                    var orb = market.Find("Chaos Orb")!;
+                    var total = orb with { Divine = orb.Divine * 4 };
+                    Console.WriteLine($"R22 {orb.Exalted} * 4 = {total.Exalted} ({total.Text})");
+                    foreach (var (shotId, x, y, count) in new[] { (13, 2, 7, 2), (21, 1, 1, 4), (22, 1, 1, 4), (23, 0, 8, 4), (25, 1, 6, 4) })
+                    {
+                        using var roll = Capture(args[shotId]);
+                        var orbBox = FavoursLocator.CellBox(pipeline.Locator.Locate(roll.Image)!, x, y, 1, 1);
+                        var tags = (await Fresh(roll, market)).Labels.Where(l => l.Bounds == orbBox).ToArray();
+                        var orbCost = orb with { Divine = orb.Divine * count };
+                        Check($"R22 §1 Roll {shotId} shows {count} orbs on opening", tags is [{ Mark: "!", Text: var text, RitualExalted: var orbSum, Defer: var badge }]
+                            && text == orbCost.Text && orbSum == orbCost.Exalted && badge == (shotId == 13 ? DeferState.New : DeferState.Deferred));
+                    }
+                    using var pasted = Cv2.ImRead(args[24]);
+                    using var scaled = new Mat();
+                    double factor = Tuning.Favours.Cell / (886.0 / 12);
+                    Cv2.Resize(pasted, scaled, new Size(), factor, factor, InterpolationFlags.Area);
+                    var cropGrid = new FavoursGrid(UiMode.KeyboardMouse, new Box((int)Math.Round(91 * factor), (int)Math.Round(253 * factor), 842, 702), Tuning.Favours.Cell, 1);
+                    var stack = FavoursLocator.CellBox(cropGrid, 1, 0, 1, 1);
+                    var reading = pipeline.Scan(scaled, cropGrid);
+                    Label[] Stack(Recognition scan, decimal floor = 0) => Labels.For(scan.Items.Where(i => i.Bounds == stack), market, floor);
+                    Check("R22 §4 Four orbs pass a floor above one orb and compete at their full price",
+                        Stack(reading, 2 * orb.Divine) is [{ Text: var shownPrice, RitualExalted: var money, MostValuable: true, Mark: "!" }]
+                        && shownPrice == total.Text && money == total.Exalted);
+                    foreach (var name in new[] { "Chaos Orb", "Greater Chaos Orb", "Perfect Chaos Orb" })
+                    {
+                        var named = TooltipResolver.Resolve(reading, [(new Occluder("tooltip-currency", stack, 1), [name])],
+                            pipeline.Recognizer.Catalog, pointer: (stack.X + 11, stack.Y + 10));
+                        var unit = market.Find(name)!;
+                        var expected = unit with { Divine = unit.Divine * 4 };
+                        Check($"R22 §3 Hover confirms four {name}", Stack(named) is [{ Text: var orbText, RitualExalted: var ex, Mark: null }]
+                            && orbText == expected.Text && ex == expected.Exalted);
+                    }
+                    var wrong = TooltipResolver.Resolve(reading, [(new Occluder("tooltip-currency", stack, 1), ["Perfect Chaos Orb"])],
+                        pipeline.Recognizer.Catalog, pointer: (stack.X - 10, stack.Y + 10));
+                    Check("R22 §3 Another cell cannot raise the estimate", Stack(wrong) is [{ Mark: "!", RitualExalted: var estimate }] && estimate == total.Exalted);
+                    Cv2.Rectangle(scaled, new Rect(stack.X + 2, stack.Y + 2, 28, 22), Scalar.Black, -1);
+                    Check("R22 §2 No readable count gives a warning without a price", Stack(pipeline.Scan(scaled, cropGrid)) is [{ Mark: "!", Text: null, RitualExalted: null }]);
+
+                    foreach (int quantity in new[] { 1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 0 })
+                    {
+                        using var synthetic = scaled.Clone();
+                        int left = stack.X + 6;
+                        foreach (char digit in quantity.ToString())
+                        {
+                            using var glyph = Cv2.ImRead($"data/ui/glyphs/{digit}.png");
+                            int width = (int)Math.Round(glyph.Width * 16.0 / glyph.Height);
+                            using var destination = new Mat(synthetic, new Rect(left, stack.Y + 6, width, 16));
+                            Cv2.Resize(glyph, destination, destination.Size(), 0, 0, InterpolationFlags.Area);
+                            left += width + 1;
+                        }
+                        var sample = Stack(pipeline.Scan(synthetic, cropGrid));
+                        Check($"R22 §2 Read the complete count {quantity}", quantity is > 0 and <= 20
+                            ? sample is [{ Mark: "!", RitualExalted: var amountInEx }] && amountInEx == quantity * orb.Exalted
+                            : sample is [{ Mark: "!", RitualExalted: null }]);
+                    }
+                    using var originalRoll = Capture(args[21]);
+                    using var hiddenCount = new GameCapture.Frame(originalRoll.Image.Clone(), originalRoll.ScreenBounds);
+                    var cell = FavoursLocator.CellBox(pipeline.Locator.Locate(hiddenCount.Image)!, 1, 1, 1, 1);
+                    Cv2.Rectangle(hiddenCount.Image, new Rect(cell.X + 2, cell.Y + 2, 28, 22), Scalar.Black, -1);
+                    var hiddenRoll = await Fresh(hiddenCount, market);
+                    var revealed = await hiddenRoll.Next.FollowAsync(originalRoll, context);
+                    var restoredOrbs = await revealed!.LabelAsync(originalRoll, Task.FromResult(market), context);
+                    Check("R22 §2 A covered count returns without another refresh", hiddenRoll.Labels.All(l => l.Bounds != cell || l.RitualExalted is null)
+                        && restoredOrbs.Labels.Any(l => l.Bounds == cell && l.RitualExalted == total.Exalted));
+
+                    using var sockets = Capture(args[25]);
+                    var position = pipeline.Locator.Locate(sockets.Image)!;
+                    var square = FavoursLocator.CellBox(position, 5, 2, 2, 2);
+                    var opening = await Fresh(sockets, market);
+                    var tagsOnHelmet = opening.Labels.Where(l => l.Bounds.Intersects(square)).ToArray();
+                    Console.WriteLine("R22 helmet " + string.Join(" ", tagsOnHelmet.Select(l => $"{l.Bounds.Width}x{l.Bounds.Height} {l.Text}")));
+                    Check("R22 helmet §1 No socket prices, ranks or outlines", tagsOnHelmet.All(l => l.Bounds == square));
+                    foreach (var (dx, dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        var moved = position with { Bounds = position.Bounds with { X = position.Bounds.X + dx, Y = position.Bounds.Y + dy } };
+                        var bounds = FavoursLocator.CellBox(moved, 5, 2, 2, 2);
+                        var hits = pipeline.Scan(sockets.Image, moved).Items.Where(i => i.Bounds.Intersects(bounds)).ToArray();
+                        Check($"R22 helmet §1 Four sockets form one item at {dx},{dy}", hits is [{ Bounds: var wholeItem }] && wholeItem == bounds);
+                    }
+                    var plain = market.Find("Greymake")!;
+                    Check("R22 helmet §2 Visible art prices one deferred Greymake",
+                        tagsOnHelmet is [{ Bounds: var fullBox, Defer: DeferState.Deferred, RitualExalted: var helmetSum, Mark: null }]
+                        && fullBox == square && helmetSum == plain.Exalted);
+                    using var damaged = sockets.Image.Clone();
+                    using (var region = new Mat(damaged, square.Rect()))
+                    {
+                        using var circles = new Mat(region.Size(), MatType.CV_8UC1, Scalar.White);
+                        foreach (var u in new[] { 35, 105 })
+                        foreach (var v in new[] { 35, 105 })
+                            Cv2.Circle(circles, new Point(u, v), 27, Scalar.Black, -1);
+                        region.SetTo(new Scalar(39, 2, 2), circles);
+                    }
+                    var unknownHelm = pipeline.Scan(damaged, position).Items.Where(i => i.Bounds.Intersects(square)).ToArray();
+                    Check("R22 helmet §2 Four sockets without readable art cannot borrow a price",
+                        unknownHelm is [{ Uncertain: true, Columns: 2, Rows: 2 }] && Labels.For(unknownHelm, market, 0).Length == 0);
+                    using (var origin = new Mat(sockets.Image, FavoursLocator.CellBox(position, 4, 2, 1, 1).Rect()))
+                    using (var target = new Mat(damaged, FavoursLocator.CellBox(position, 6, 2, 1, 1).Rect()))
+                        Cv2.Resize(origin, target, target.Size());
+                    Check("R22 helmet §2 A real omen breaks the pattern",
+                        pipeline.Scan(damaged, position).Items.Any(i => i is { Column: 6, Row: 2, Columns: 1, Rows: 1, CatalogId: "Omen_of_Amelioration" }));
+                    using var vacant = new GameCapture.Frame(sockets.Image.Clone(), sockets.ScreenBounds);
+                    Cv2.Rectangle(vacant.Image, square.Rect(), Scalar.Black, -1);
+                    var neighbours = opening with { Labels = opening.Labels.Where(l => !l.Bounds.Intersects(square)).ToArray() };
+                    var control = await Fresh(vacant, market);
+                    Check("R22 helmet §2 Neighbouring omens keep their prices and leader", Same(neighbours, control, control.Labels.Length));
+                    if (args.Length >= 27)
+                    {
+                        using var lower = Capture(args[26]);
+                        var boardAfter = pipeline.Locator.Locate(lower.Image)!;
+                        var lowerSlot = FavoursLocator.CellBox(boardAfter, 3, 8, 2, 2);
+                        var movedStack = FavoursLocator.CellBox(boardAfter, 1, 5, 1, 1);
+                        var afterRoll = await Fresh(lower, market);
+                        var updated = await opening.Next.FollowAsync(lower, context);
+                        var afterFollow = await updated!.LabelAsync(lower, Task.FromResult(market), context);
+                        bool Whole(Picture view) => view.Labels.Where(l => l.Bounds.Intersects(lowerSlot)).ToArray()
+                            is [{ Bounds: var region, RitualExalted: var raw, Defer: DeferState.Deferred }] && region == lowerSlot && raw == plain.Exalted;
+                        Check("R22 helmet §§1–2 A Greymake in the last two rows has only its own price", Whole(afterRoll));
+                        Check("R22 helmet §§1–2 Reroll leaves no fragment of either helmet", Whole(afterFollow) && Same(afterFollow, afterRoll, afterRoll.Labels.Length));
+                        Check("R22 §1 Reroll moves the stack and keeps its total",
+                            afterFollow.Labels.Any(l => l.Bounds == movedStack && l.RitualExalted == total.Exalted && l.Mark == "!"));
+                    }
+                    using var fadedRoll = originalRoll.Image.Clone();
+                    using (var corner = new Mat(fadedRoll, new Rect(cell.X + 2, cell.Y + 2, 19, 22)))
+                        corner.ConvertTo(corner, -1, .55);
+                    var subdued = pipeline.Scan(fadedRoll).Items.Where(i => i.Bounds == cell);
+                    Check("R22 §2 A dimmed count still reads four", Labels.For(subdued, market, 0) is [{ RitualExalted: var dimSum }] && dimSum == total.Exalted);
+                }
+
+                if (args.Length >= 23)
+                {
+                    using var pending = Capture(args[21]);
+                    using var deferred = Capture(args[22]);
+                    var position = pipeline.Locator.Locate(pending.Image)!;
+                    var amulet = FavoursLocator.CellBox(position, 2, 0, 1, 1);
+                    Label Jewel(Picture page) => page.Labels.Single(l => l.Bounds == amulet);
+                    var opening = await Fresh(pending, market);
+                    var original = Jewel(opening);
+                    var glance = opening.Next.Glance(deferred.Image, market, context);
+                    var follow = glance is Glance.Reread update ? update.Next : opening.Next;
+                    var window = await follow.FollowAsync(deferred, context);
+                    var changed = Jewel(await window!.LabelAsync(deferred, Task.FromResult(market), context));
+                    Check("R21 §6 Deferring Astramentis changes its outline without losing its price",
+                        changed != original && changed.Text == market.Find("Astramentis")?.TextIn("ex") && changed.Text == original.Text);
+                    Check("R21 §5 Astramentis starts without a badge", original.Defer == DeferState.New);
+                    Check("R21 §6 A grey badge works on follow and on reopening",
+                        changed.Defer == DeferState.Deferred && Jewel(await Fresh(deferred, market)).Defer == DeferState.Deferred);
+                    var shield = FavoursLocator.CellBox(position, 0, 4, 2, 3);
+                    Check("R21 §6 The badge belongs to the whole 2x3 shield", opening.Labels.Single(l => l.Bounds == shield).Defer == DeferState.Deferred);
+
+                    // Keep the real badge and add the game's warning stripe to a copy in memory.
+                    async Task<Label> Stripe(Box box, bool outer, bool fill = false)
+                    {
+                        using var warning = new GameCapture.Frame(pending.Image.Clone(), pending.ScreenBounds);
+                        var border = new Rect(box.X + 2, box.Y + 2, box.Width - 4, box.Height - 4);
+                        if (fill)
+                        {
+                            using var area = new Mat(warning.Image, border);
+                            Cv2.Add(area, new Scalar(0, 0, 95), area);
+                        }
+                        else if (outer)
+                            Cv2.Rectangle(warning.Image, border, new Scalar(17, 26, 192), 2);
+                        else
+                            Cv2.Line(warning.Image, border.TopLeft, new Point(border.Right - 1, border.Y), new Scalar(17, 26, 192), 2);
+                        var picture = await opening.Next.LabelAsync(warning, Task.FromResult(market), context);
+                        return picture.Labels.Single(l => l.Bounds == box);
+                    }
+                    Check("R21 §7 A red perimeter warns on the whole deferred shield", (await Stripe(shield, true)).Defer == DeferState.Expiring);
+                    Check("R21 §7 The warning is visible on a single deferred omen",
+                        (await Stripe(FavoursLocator.CellBox(position, 0, 0, 1, 1), true)).Defer == DeferState.Expiring);
+                    Check("R21 §7 A red perimeter without a badge is still new", (await Stripe(amulet, true)).Defer == DeferState.New);
+                    Check("R21 §7 A single red edge is not a warning", (await Stripe(shield, false)).Defer == DeferState.Deferred);
+                    Check("R21 §7 Red ground is not a warning", (await Stripe(shield, false, true)).Defer == DeferState.Deferred);
+
+                    if (args.Length >= 24)
+                    {
+                        using var purple = Capture(args[23]);
+                        var purpleGrid = pipeline.Locator.Locate(purple.Image)!;
+                        var upper = FavoursLocator.CellBox(purpleGrid, 2, 1, 1, 1);
+                        var lower = FavoursLocator.CellBox(purpleGrid, 0, 9, 1, 1);
+                        bool Distinct(Picture page) =>
+                            page.Labels.Single(l => l.Bounds == upper) is { Defer: DeferState.New, Text: { } amount } &&
+                            page.Labels.Single(l => l.Bounds == lower) is { Defer: DeferState.Deferred, Text: var other } && amount == other;
+                        var currentRoll = await Fresh(purple, market);
+                        Check("R21 §§5–6 Identical Whittlings have independent badges on opening", Distinct(currentRoll));
+                        var rerolled = await opening.Next.FollowAsync(purple, context);
+                        Check("R21 §§5–6 The reroll distinguishes both Whittlings", Distinct(await rerolled!.LabelAsync(purple, Task.FromResult(market), context)));
+                        Check("R21 §5 The red background of Blackgleam has no badge", currentRoll.Labels.Single(l =>
+                            l.Bounds == FavoursLocator.CellBox(purpleGrid, 3, 0, 2, 3)).Defer == DeferState.New);
+                    }
+                }
+
+                if (args.Length >= 21)
+                {
+                    using var sickle = Capture(args[20]);
+                    var swordGrid = pipeline.Locator.Locate(sickle.Image)!;
+                    var swordBox = FavoursLocator.CellBox(swordGrid, 3, 0, 2, 3);
+                    var swordReading = pipeline.Scan(sickle.Image, swordGrid);
+                    var parts = swordReading.Items.Where(i => i.Bounds.Intersects(swordBox)).ToArray();
+                    var opening = await Fresh(sickle, market);
+                    var tags = opening.Labels.Where(l => l.Bounds.Intersects(swordBox)).ToArray();
+                    var expectedPrice = market.Find("Elysium")!;
+                    Console.WriteLine("R20 " + string.Join(", ", parts.Select(i => $"{i.CatalogId} {i.Score:F3}")) +
+                        $" / {opening.Labels.Length} labels, sword " + string.Join(", ", tags.Select(l => $"{l.Mark} {l.Text}")));
+                    Check("§20 The tied sword stays unnamed in one slot", parts is [{ Uncertain: true, ResolvedBy: null, Bounds: var full, Group: { Length: 2 } pair }]
+                        && full == swordBox && pair.Contains("Elysium") && pair.Contains("Requiem"));
+                    Check("§20 Opening shows the only quoted sword with a warning", tags is [{ Bounds: var region, Text: var swordText, RitualExalted: var swordAmount, Mark: "!" }]
+                        && region == swordBox && swordText == expectedPrice.TextIn("ex") && swordAmount == expectedPrice.Exalted);
+                    var followed = await opening.Next.FollowAsync(sickle, context);
+                    Check("§20 Following keeps all twenty-nine labels", Same(await followed!.LabelAsync(sickle, Task.FromResult(market), context), opening, 29));
+                    using var without = new GameCapture.Frame(sickle.Image.Clone(), sickle.ScreenBounds);
+                    Cv2.Rectangle(without.Image, swordBox.Rect(), Scalar.Black, -1);
+                    var neighbours = opening with { Labels = opening.Labels.Where(l => !l.Bounds.Intersects(swordBox)).ToArray() };
+                    Check("§20 The preview preserves all twenty-eight neighbours and their leader", opening.Labels.Length == 29 && Same(neighbours, await Fresh(without, market), 28));
+
+                    var quotes = new PriceBook("Ritual");
+                    void Quote(string name, decimal value) => quotes.AddUniques(new JsonObject
+                    {
+                        ["core"] = new JsonObject { ["primary"] = "divine", ["rates"] = new JsonObject { ["exalted"] = 100m } },
+                        ["lines"] = new JsonArray(new JsonObject { ["name"] = name, ["baseType"] = "Sickle Sword", ["primaryValue"] = value })
+                    }, "UniqueWeapons");
+                    Quote("Greentusk", 2m);
+                    Check("§20 A third candidate with different art cannot price the sword",
+                        Labels.For(parts, quotes, 0) is [{ Text: null, Mark: "!", RitualExalted: null, MostValuable: false }]);
+                    Quote("Requiem", .37m);
+                    Check("§20 Requiem alone can supply the estimate even when listed second",
+                        Labels.For(parts, quotes, 0) is [{ Mark: "!", RitualExalted: 37m, MostValuable: true }]);
+                    Quote("Elysium", .01m);
+                    Check("§20 Two quotes leave a warning until hover", Labels.For(parts, quotes, 0) is [{ Text: null, Mark: "!", RitualExalted: null }]);
+                    Recognition Hover(string name, int x) => TooltipResolver.Resolve(swordReading,
+                        [(new Occluder("tooltip-item", swordBox, 1), [name])], pipeline.Recognizer.Catalog, pointer: (x, swordBox.Y + 12));
+                    Label[] SwordPrices(Recognition scan, PriceBook book) => Labels.For(scan.Items.Where(i => i.Bounds == swordBox), book, 0);
+                    var confirmedSword = Hover("Requiem", swordBox.Right - 8);
+                    Check("§20 The hovered Requiem replaces the estimate with its own quote",
+                        SwordPrices(confirmedSword, quotes) is [{ Mark: null, RitualExalted: 37m }]);
+                    Check("§20 A confirmed Requiem cannot keep the Elysium estimate",
+                        SwordPrices(confirmedSword, market) is [{ Mark: "?", Text: null, RitualExalted: null }]);
+                    Check("§20 Confirming Elysium removes the warning",
+                        SwordPrices(Hover("Elysium", swordBox.X + 8), quotes) is [{ Mark: null, RitualExalted: 1m }]);
+                    Check("§20 Another slot's tooltip cannot confirm a sword",
+                        SwordPrices(Hover("Requiem", swordBox.X - 8), market) is [{ Mark: "!", Text: not null }]);
+                }
+
+                if (args.Length >= 20)
+                {
+                    using var arbalest = Capture(args[19]);
+                    var arbalestGrid = pipeline.Locator.Locate(arbalest.Image)!;
+                    var arbalestBox = FavoursLocator.CellBox(arbalestGrid, 2, 0, 2, 4);
+                    ItemMatch[] Arbalest(Mat image, FavoursGrid position) => pipeline.Scan(image, position).Items
+                        .Where(i => i.Column < 4 && i.Column + i.Columns > 2 && i.Row < 4).ToArray();
+                    var parts = Arbalest(arbalest.Image, arbalestGrid);
+                    var opening = await Fresh(arbalest, market);
+                    var expectedPrice = market.Find("Gatecrasher")!;
+                    var tags = opening.Labels.Where(l => l.Bounds.Intersects(arbalestBox)).ToArray();
+                    Console.WriteLine("R19 " + string.Join(", ", parts.Select(i => $"{i.CatalogId} {i.Score:F3}")) +
+                        $" / {opening.Labels.Length} labels, arbalest " + string.Join(", ", tags.Select(l => l.Text)));
+                    Check("§19 The crossbow is one 2x4 Gatecrasher", parts is [{ CatalogId: "Gatecrasher", Uncertain: false, Bounds: var full }] && full == arbalestBox);
+                    Check("§19 The whole arbalest gets its market quote on opening", tags is [{ Bounds: var region, Text: var arbalestText, RitualExalted: var arbalestAmount }]
+                        && region == arbalestBox && arbalestText == expectedPrice.TextIn("ex") && arbalestAmount == expectedPrice.Exalted);
+                    var crossbowPrices = new PriceBook("Ritual");
+                    crossbowPrices.AddUniques(JsonNode.Parse("""
+                        {"core":{"primary":"divine","rates":{"exalted":130}},"lines":[
+                          {"name":"Gatecrasher","baseType":"Runeforged Sturdy Crossbow","primaryValue":0.41,"listingCount":236},
+                          {"name":"Gatecrasher","baseType":"Sturdy Crossbow","primaryValue":0.007,"listingCount":17}
+                        ]}
+                        """)!, "UniqueWeapons");
+                    Check("§19 A more common Runeforged crossbow cannot set the Ritual price", Labels.For(parts, crossbowPrices, 0, "ex") is [{ RitualExalted: 0.91m }]);
+                    var followed = await opening.Next.FollowAsync(arbalest, context);
+                    Check("§19 Following keeps all nineteen prices", Same(await followed!.LabelAsync(arbalest, Task.FromResult(market), context), opening, 19));
+                    using var without = new GameCapture.Frame(arbalest.Image.Clone(), arbalest.ScreenBounds);
+                    Cv2.Rectangle(without.Image, arbalestBox.Rect(), Scalar.Black, -1);
+                    var neighbours = opening with { Labels = opening.Labels.Where(l => !l.Bounds.Intersects(arbalestBox)).ToArray() };
+                    Check("§19 All eighteen neighbours keep their labels and leader", opening.Labels.Length == 19 && Same(neighbours, await Fresh(without, market), 18));
+                    foreach (var (dx, dy) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
+                    {
+                        var moved = arbalestGrid with { Bounds = arbalestGrid.Bounds with { X = arbalestGrid.Bounds.X + dx, Y = arbalestGrid.Bounds.Y + dy } };
+                        Check($"§19 Arbalest at offset {dx},{dy}", Arbalest(arbalest.Image, moved) is [{ CatalogId: "Gatecrasher", Uncertain: false, Columns: 2, Rows: 4 }]);
+                    }
+                    using var unreadable = Hide(arbalest.Image, arbalestBox);
+                    Check("§19 Corners alone cannot identify a crossbow", Arbalest(unreadable, arbalestGrid) is [{ Uncertain: true, Bounds: var coveredSlot }] && coveredSlot == arbalestBox);
+                }
+
+                if (args.Length >= 19)
+                {
+                    using var staff = Capture(args[18]);
+                    var staffGrid = pipeline.Locator.Locate(staff.Image)!;
+                    var staffBox = FavoursLocator.CellBox(staffGrid, 0, 2, 1, 4);
+                    ItemMatch[] Staff(Mat image, FavoursGrid position) => pipeline.Scan(image, position).Items
+                        .Where(i => i.Column == 0 && i.Row < 6 && i.Row + i.Rows > 2).ToArray();
+                    var parts = Staff(staff.Image, staffGrid);
+                    var opening = await Fresh(staff, market);
+                    var expectedPrice = market.Find("Screamcatcher")!;
+                    var tags = opening.Labels.Where(l => l.Bounds.Intersects(staffBox)).ToArray();
+                    Console.WriteLine("R18 " + string.Join(", ", parts.Select(i => $"{i.CatalogId} {i.Score:F3}")) +
+                        $" / {opening.Labels.Length} labels, staff " + string.Join(", ", tags.Select(l => l.Text)));
+                    Check("§18 The narrow staff on red is one Screamcatcher", parts is [{ CatalogId: "Screamcatcher", Uncertain: false, Bounds: var full }] && full == staffBox);
+                    Check("§18 The whole staff gets its market quote on opening", tags is [{ Bounds: var region, Text: var staffText, RitualExalted: var staffAmount }]
+                        && region == staffBox && staffText == expectedPrice.TextIn("ex") && staffAmount == expectedPrice.Exalted);
+                    var followed = await opening.Next.FollowAsync(staff, context);
+                    Check("§18 Following keeps all ten prices", Same(await followed!.LabelAsync(staff, Task.FromResult(market), context), opening, 10));
+                    using var without = new GameCapture.Frame(staff.Image.Clone(), staff.ScreenBounds);
+                    Cv2.Rectangle(without.Image, staffBox.Rect(), Scalar.Black, -1);
+                    var neighbours = opening with { Labels = opening.Labels.Where(l => !l.Bounds.Intersects(staffBox)).ToArray() };
+                    Check("§18 All nine neighbours keep their labels and leader", opening.Labels.Length == 10 && Same(neighbours, await Fresh(without, market), 9));
+                    foreach (var (dx, dy) in new[] { (-1, 0), (1, 0), (0, -1), (0, 1) })
+                    {
+                        var moved = staffGrid with { Bounds = staffGrid.Bounds with { X = staffGrid.Bounds.X + dx, Y = staffGrid.Bounds.Y + dy } };
+                        Check($"§18 Staff at offset {dx},{dy}", Staff(staff.Image, moved) is [{ CatalogId: "Screamcatcher", Uncertain: false, Columns: 1, Rows: 4 }]);
+                    }
+                    using var unreadable = Hide(staff.Image, staffBox);
+                    Check("§18 Corners alone cannot identify a staff", Staff(unreadable, staffGrid) is [{ Uncertain: true, Bounds: var coveredSlot }] && coveredSlot == staffBox);
                 }
 
                 if (args.Length >= 15)

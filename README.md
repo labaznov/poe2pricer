@@ -9,7 +9,7 @@
 
 The overlay reads the Path of Exile 2 window and displays market prices. This fork improves Ritual
 recognition and rerolls, restores missing idol prices, and adds configurable currency icons, a red
-Divine border, and green Ritual outlines above a threshold (20 ex by default). English Expedition
+Divine border, and Ritual outlines based on defer status (above 20 ex by default). English Expedition
 gem rewards use cached trade listings. Live trade prices are on by default for new users.
 Disable them in **Settings → Prices and display** to stop automatic trade lookups for gems,
 waystones and tablets. See [Trust](#trust) for network requests and local data. The screenshots below are from the upstream guide.
@@ -32,6 +32,9 @@ waystones and tablets. See [Trust](#trust) for network requests and local data. 
 
 - **Ritual window** (Favours): a price at every item in the grid, the best one marked. Items
   under a tooltip or a notification are left alone until it is gone.
+  Chaos Orb stacks use the whole stack value when the count is readable.
+  All three outlines use the same threshold in Settings. The unrounded value in Exalted
+  Orbs must exceed that threshold. Confirm ambiguous rewards before rerolling.
 - **Expedition remnant list** (Runeshape Combinations): a price at every reward row, with the
   stack ("3x Exalted Orb" is priced as three), and an arrow to the best reward when it is
   scrolled out of view. With live prices on, English Skill and Support rows use the trade
@@ -107,7 +110,10 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
 |---|---|
 | `?` | Recognised, but poe.ninja lists no price for it. |
 | `<` | Below the price floor you set. |
-| red `!` | A greyed-out omen whose kind the symbol alone does not tell; put the mouse or cursor on it, the program reads its tooltip. |
+| red `!` | The icon could match several items. Hover to confirm the name. For Chaos Orb stacks the estimate uses the ordinary grade until the tooltip identifies Greater or Perfect. |
+| solid red outline | Valuable reward without a defer badge. Check before rerolling. |
+| green outline | Valuable reward already deferred. |
+| dashed red outline | Valuable deferred reward at risk of disappearing. Check the in-game warning. |
 | `▲` `▼` | Remnant list: the best reward is scrolled out of view in that direction. |
 | `…` `–` `⏳` | Waystone, tablet or Expedition gem: waiting for trade, no matching offer, or temporarily unavailable. |
 | dot under a rune | Remnant list: the rune the row passes on, in the colour of its class. Gold: good for the loot (more rarity or more rares). Green: more monsters. Red: harder monsters. White: neither. |
@@ -124,7 +130,7 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
    attestation. In PowerShell, set the path to the ZIP you downloaded.
 
    ```powershell
-   $zip = ".\poe2pricer-1.6.1-ritual.16-win-x64.zip"
+   $zip = ".\poe2pricer-1.6.1-ritual.22-win-x64.zip"
    Get-FileHash -Algorithm SHA256 $zip
    gh attestation verify $zip --repo labaznov/poe2pricer --signer-workflow labaznov/poe2pricer/.github/workflows/release.yml
    ```
